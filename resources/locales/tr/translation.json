@@ -203,6 +203,7 @@
       "browser": "Tarayıcı",
       "diffViewer": "Fark görüntüleyici",
       "fileTree": "Dosya ağacı",
+      "projectNotes": "Proje notları",
       "reviewPanel": "İnceleme paneli",
       "subagents": "Alt ajanlar",
       "subagentsRunning_one": "Alt ajanlar, {{count}} çalışıyor",
@@ -738,6 +739,9 @@
       "startupTimeoutSilentNoOutput": "Pi {{seconds}} sn içinde çıktı üretmedi.\n\nYakalanan çıktı yok. Tam başlatma komutu için uygulama günlüğüne bakın ve `pi --mode rpc` komutunu doğrudan bir terminalde çalıştırmayı deneyin.",
       "startupTimeoutSilentWithStderr": "Pi {{seconds}} sn içinde çıktı üretmedi.\n\nBaşlangıç sırasında yakalanan Pi stderr çıktısı:\n{{detail}}"
     },
+    "projectNotes": {
+      "invalidName": ""
+    },
     "session": {
       "alreadyAttached": "Oturum dosyası zaten çalışan bir çalışma zamanına bağlı",
       "attachedToDifferentWorkspace": "Oturum zaten başka bir çalışma alanının çalışma zamanına bağlı",
@@ -1149,6 +1153,26 @@
       "target": "Hedef: {{path}}",
       "title": "{{tool}} çalıştırılsın mı?"
     }
+  },
+  "projectNotes": {
+    "close": "Proje notlarını kapat",
+    "delete": {
+      "message": "\"{{name}}\" silinsin mi? Bu işlem geri alınamaz.",
+      "title": "Notu sil"
+    },
+    "empty": "Henüz not yok. Başlamak için bir tane oluşturun.",
+    "errors": {
+      "invalidName": "Bu not adı kullanılamaz"
+    },
+    "hideList": "Not listesini gizle",
+    "newNote": "Yeni not",
+    "newNotePlaceholder": "Not başlığı",
+    "rename": "Yeniden adlandır",
+    "saved": "Kaydedildi",
+    "selectHint": "Soldan bir not seçin veya yeni bir tane oluşturun.",
+    "showList": "Not listesini göster",
+    "title": "Proje notları",
+    "unsaved": "Kaydedilmedi"
   },
   "quickChat": {
     "activeTasksCount_one": "{{count}} görev çalışıyor",

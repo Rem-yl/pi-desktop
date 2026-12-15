@@ -29,6 +29,12 @@ interface CodeEditorProps {
   savedValue: string
   readOnly?: boolean
   onChange?: (value: string) => void
+  /**
+   * Ask the workspace for this file's Git diff and its text on disk. Off for a
+   * file outside the workspace (a project note), which has neither: the diff
+   * request would only produce an error banner.
+   */
+  trackGitChanges?: boolean
 }
 
 export function CodeEditor({
@@ -37,6 +43,7 @@ export function CodeEditor({
   savedValue,
   readOnly = true,
   onChange,
+  trackGitChanges = true,
 }: CodeEditorProps): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
@@ -52,7 +59,7 @@ export function CodeEditor({
   const diff = snapshot?.diff ?? ''
 
   useEffect(() => {
-    if (!workspaceKey) return
+    if (!workspaceKey || !trackGitChanges) return
     const guard = createStaleGuard()
     let disposed = false
     const load = async () => {
@@ -85,7 +92,7 @@ export function CodeEditor({
       unsubscribe()
       window.removeEventListener('focus', scheduleLoad)
     }
-  }, [filePath, savedValue, workspaceKey])
+  }, [filePath, savedValue, workspaceKey, trackGitChanges])
 
   useEffect(() => {
     onChangeRef.current = onChange

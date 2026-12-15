@@ -198,6 +198,7 @@
       "browser": "浏览器",
       "diffViewer": "差异查看器",
       "fileTree": "文件树",
+      "projectNotes": "项目笔记",
       "reviewPanel": "审查面板",
       "subagents": "子智能体",
       "subagentsRunning_other": "子智能体，{{count}} 个正在运行",
@@ -724,6 +725,9 @@
       "startupTimeoutSilentNoOutput": "Pi 在 {{seconds}} 秒内没有产生任何输出。\n\n没有捕获到输出。请在应用日志中查看确切的启动命令，并尝试在终端中直接运行 `pi --mode rpc`。",
       "startupTimeoutSilentWithStderr": "Pi 在 {{seconds}} 秒内没有产生任何输出。\n\n启动期间捕获的 Pi stderr：\n{{detail}}"
     },
+    "projectNotes": {
+      "invalidName": "笔记文件名无效：{{reason}}"
+    },
     "session": {
       "alreadyAttached": "会话文件已绑定到活动运行时",
       "attachedToDifferentWorkspace": "会话已绑定到另一个工作区的运行时",
@@ -1131,6 +1135,26 @@
       "target": "目标：{{path}}",
       "title": "允许 {{tool}}？"
     }
+  },
+  "projectNotes": {
+    "close": "关闭项目笔记",
+    "delete": {
+      "message": "确定删除「{{name}}」？此操作无法撤销。",
+      "title": "删除笔记"
+    },
+    "empty": "还没有笔记，新建一个开始记录。",
+    "errors": {
+      "invalidName": "这个笔记名称不能使用"
+    },
+    "hideList": "隐藏笔记列表",
+    "newNote": "新建笔记",
+    "newNotePlaceholder": "笔记标题",
+    "rename": "重命名",
+    "saved": "已保存",
+    "selectHint": "在左侧选择一篇笔记，或者新建一篇。",
+    "showList": "显示笔记列表",
+    "title": "项目笔记",
+    "unsaved": "未保存"
   },
   "quickChat": {
     "activeTasksCount_other": "{{count}} 个任务正在活跃执行中",

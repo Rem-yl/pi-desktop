@@ -24,6 +24,7 @@ import { expandsAsPromptTemplate, normalizeSkillCommand } from '../../shared/exp
 import type { SkillGroup } from '../../shared/skill-groups'
 import { forkPointForUserMessage, normalizeForkMessages, type ForkPoint } from '../../shared/fork-point'
 import { buildLineageTree, type LineageNode } from '../../shared/session-lineage'
+import { clampProjectNotesListWidth } from '../../shared/project-notes-list-width'
 import { clampSidebarWidth } from '../../shared/sidebar-width'
 import { workspaceNameFromFolderPath } from '../../shared/folder-drop'
 import { pathsEqual } from '../../shared/path-compare'
@@ -122,7 +123,7 @@ export interface PreviewTarget {
 }
 
 /** A secondary view in the chat's side slot. */
-export type ChatSidePanel = 'files' | 'diff' | 'tasks' | 'browser'
+export type ChatSidePanel = 'files' | 'diff' | 'tasks' | 'browser' | 'notes'
 
 /**
  * Whether a side panel takes the whole side slot. The chat then shows no file
@@ -130,7 +131,7 @@ export type ChatSidePanel = 'files' | 'diff' | 'tasks' | 'browser'
  * The layout and the actions that open a panel read this one rule.
  */
 export function sidePanelHidesPreview(panel: ChatSidePanel | null): boolean {
-  return panel === 'diff' || panel === 'tasks' || panel === 'browser'
+  return panel === 'diff' || panel === 'tasks' || panel === 'browser' || panel === 'notes'
 }
 
 // ─── Composer Draft ──────────────────────────────────────────────────────────
@@ -717,6 +718,10 @@ interface AppActions {
   saveBrowserPaneUrl: (workspacePath: string, url: string) => Promise<void>
   updateSkillGroups: (change: (groups: SkillGroup[]) => SkillGroup[]) => Promise<void>
   saveSidebarWidth: (width: number) => Promise<void>
+  // Project Notes panel: the file-list width (written when a drag ends) and
+  // whether the list is hidden. Both persist across restarts.
+  saveProjectNotesListWidth: (width: number) => Promise<void>
+  setProjectNotesListHidden: (hidden: boolean) => Promise<void>
   loadCommands: () => Promise<void>
 
   // Events
@@ -2878,6 +2883,18 @@ export const useAppStore = create<AppState & AppActions>((set, get) => ({
 
   renameTerminalTab: (workspaceId, slot, name) =>
     set((state) => withTabName(state, workspaceId, slot, name)),
+
+  saveProjectNotesListWidth: async (width) => {
+    const updated = await window.piDesktop.settings.save({
+      projectNotesListWidth: clampProjectNotesListWidth(width),
+    })
+    set({ settings: updated })
+  },
+
+  setProjectNotesListHidden: async (hidden) => {
+    const updated = await window.piDesktop.settings.save({ projectNotesListHidden: hidden })
+    set({ settings: updated })
+  },
 
   toggleReview: () => set((state) => ({ reviewOpen: !state.reviewOpen })),
 

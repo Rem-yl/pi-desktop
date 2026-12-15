@@ -34,6 +34,7 @@ import type {
   Note,
   NoteInput,
   NoteUpdate,
+  ProjectNoteEntry,
   UpdateCheckResult,
   SessionLineageRecord,
   ModelsConfig,
@@ -383,6 +384,19 @@ interface PiDesktopAPI {
     create(input: NoteInput): Promise<Note>
     update(id: string, patch: NoteUpdate): Promise<Note>
     remove(id: string): Promise<void>
+  }
+
+  /**
+   * Markdown notes of one workspace, kept outside the repository under the GUI
+   * data directory. Main derives the folder from the workspace id alone.
+   */
+  projectNotes: {
+    list(workspaceId: string): Promise<ProjectNoteEntry[]>
+    read(workspaceId: string, name: string): Promise<string>
+    write(workspaceId: string, name: string, content: string): Promise<ProjectNoteEntry>
+    create(workspaceId: string, title: string): Promise<ProjectNoteEntry>
+    rename(workspaceId: string, name: string, nextName: string): Promise<ProjectNoteEntry>
+    remove(workspaceId: string, name: string): Promise<void>
   }
 
   // File operations
@@ -778,6 +792,15 @@ const api: PiDesktopAPI = {
     create: (input) => ipcRenderer.invoke(IPC_CHANNELS.NOTES_CREATE, input),
     update: (id, patch) => ipcRenderer.invoke(IPC_CHANNELS.NOTES_UPDATE, id, patch),
     remove: (id) => ipcRenderer.invoke(IPC_CHANNELS.NOTES_REMOVE, id),
+  },
+
+  projectNotes: {
+    list: (workspaceId) => ipcRenderer.invoke(IPC_CHANNELS.PROJECT_NOTES_LIST, workspaceId),
+    read: (workspaceId, name) => ipcRenderer.invoke(IPC_CHANNELS.PROJECT_NOTES_READ, workspaceId, name),
+    write: (workspaceId, name, content) => ipcRenderer.invoke(IPC_CHANNELS.PROJECT_NOTES_WRITE, workspaceId, name, content),
+    create: (workspaceId, title) => ipcRenderer.invoke(IPC_CHANNELS.PROJECT_NOTES_CREATE, workspaceId, title),
+    rename: (workspaceId, name, nextName) => ipcRenderer.invoke(IPC_CHANNELS.PROJECT_NOTES_RENAME, workspaceId, name, nextName),
+    remove: (workspaceId, name) => ipcRenderer.invoke(IPC_CHANNELS.PROJECT_NOTES_REMOVE, workspaceId, name),
   },
 
   files: {
