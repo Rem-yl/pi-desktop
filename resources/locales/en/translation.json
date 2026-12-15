@@ -1166,13 +1166,16 @@
     "errors": {
       "invalidName": "That note name cannot be used"
     },
+    "followActiveProject": "Follow the current project",
     "hideList": "Hide the note list",
     "newNote": "New note",
     "newNotePlaceholder": "Note title",
+    "noProjects": "No projects open",
     "rename": "Rename",
     "saved": "Saved",
     "selectHint": "Pick a note on the left, or create one.",
     "showList": "Show the note list",
+    "switchProject": "Switch project",
     "title": "Project notes",
     "unsaved": "Unsaved"
   },

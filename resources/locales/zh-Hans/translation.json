@@ -1148,13 +1148,16 @@
     "errors": {
       "invalidName": "这个笔记名称不能使用"
     },
+    "followActiveProject": "跟随当前项目",
     "hideList": "隐藏笔记列表",
     "newNote": "新建笔记",
     "newNotePlaceholder": "笔记标题",
+    "noProjects": "没有打开的项目",
     "rename": "重命名",
     "saved": "已保存",
     "selectHint": "在左侧选择一篇笔记，或者新建一篇。",
     "showList": "显示笔记列表",
+    "switchProject": "切换项目",
     "title": "项目笔记",
     "unsaved": "未保存"
   },
