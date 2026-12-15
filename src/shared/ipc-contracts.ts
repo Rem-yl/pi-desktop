@@ -228,6 +228,14 @@ export const IPC_CHANNELS = {
   NOTES_UPDATE: 'notes:update',
   NOTES_REMOVE: 'notes:remove',
 
+  // Project notes (Markdown files outside the repository, one folder per project)
+  PROJECT_NOTES_LIST: 'project-notes:list',
+  PROJECT_NOTES_READ: 'project-notes:read',
+  PROJECT_NOTES_WRITE: 'project-notes:write',
+  PROJECT_NOTES_CREATE: 'project-notes:create',
+  PROJECT_NOTES_RENAME: 'project-notes:rename',
+  PROJECT_NOTES_REMOVE: 'project-notes:remove',
+
   // Themes (user-created theme storage)
   THEMES_LIST: 'themes:list',
   THEMES_SAVE: 'themes:save',
@@ -1549,6 +1557,10 @@ export interface AppSettings {
   browserPaneUrls: Record<string, string>
   /** Sidebar width in pixels; clamped by `clampSidebarWidth` on read. */
   sidebarWidth: number
+  /** Project Notes panel file-list width in pixels; clamped on read. */
+  projectNotesListWidth: number
+  /** Project Notes panel: the file list is hidden, leaving the whole panel to the editor. */
+  projectNotesListHidden: boolean
   // Show the Home/launcher screen on launch (Pi starts lazily on first action)
   // instead of booting straight into Chat. When false, boot into Chat (empty
   // chat is the Codex-style center prompt with project picker).
@@ -1878,6 +1890,22 @@ export interface NoteInput {
 
 /** Mutable fields when updating a note. */
 export type NoteUpdate = Partial<NoteInput>
+
+// ─── Project Notes Types ────────────────────────────────────────────────────
+
+/**
+ * A note file of one project: a Markdown file under
+ * `<GUI data dir>/projects/<encoded project path>/`, never inside the repo.
+ * The panel identifies a note by its file name.
+ */
+export interface ProjectNoteEntry {
+  /** The file name, `.md` extension included. */
+  name: string
+  /** Size on disk in bytes. */
+  size: number
+  /** Last modification time, epoch milliseconds. */
+  modifiedAt: number
+}
 
 // ─── Theme Types ────────────────────────────────────────────────────────────
 

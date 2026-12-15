@@ -3,7 +3,7 @@ import { activeShortcuts } from '../utils/app-shortcuts'
 import { formatShortcut } from '../../../shared/keyboard-shortcuts'
 import { useTranslation } from 'react-i18next'
 import { clsx } from 'clsx'
-import { FolderTree, GitCompare, Globe, ListChecks, Terminal, ShieldCheck } from 'lucide-react'
+import { FolderTree, GitCompare, Globe, ListChecks, NotebookPen, Terminal, ShieldCheck } from 'lucide-react'
 import { countRunningSubagentTasks } from '../../../shared/subagent-task'
 
 export function ChatToolRail(): React.JSX.Element {
@@ -44,6 +44,12 @@ export function ChatToolRail(): React.JSX.Element {
         title={t('chat.toolbar.subagents')}
         badge={runningSubagents}
         badgeLabel={t('chat.toolbar.subagentsRunning', { count: runningSubagents })}
+      />
+      <RailButton
+        icon={<NotebookPen size={16} />}
+        active={sidePanel === 'notes'}
+        onClick={() => void setSidePanel(sidePanel === 'notes' ? null : 'notes')}
+        title={t('chat.toolbar.projectNotes')}
       />
       <RailButton
         icon={<Globe size={16} />}

@@ -203,6 +203,7 @@
       "browser": "Browser",
       "diffViewer": "Diff viewer",
       "fileTree": "File tree",
+      "projectNotes": "Project notes",
       "reviewPanel": "Review panel",
       "subagents": "Subagents",
       "subagentsRunning_one": "Subagents, {{count}} running",
@@ -738,6 +739,9 @@
       "startupTimeoutSilentNoOutput": "Pi produced no output within {{seconds}}s.\n\nNo output captured. Check the app log for the exact spawn command, and try running `pi --mode rpc` directly in a terminal.",
       "startupTimeoutSilentWithStderr": "Pi produced no output within {{seconds}}s.\n\nPi stderr captured during startup:\n{{detail}}"
     },
+    "projectNotes": {
+      "invalidName": "Invalid note file name: {{reason}}"
+    },
     "session": {
       "alreadyAttached": "Session file is already attached to a live runtime",
       "attachedToDifferentWorkspace": "Session is already attached to a different workspace runtime",
@@ -1149,6 +1153,26 @@
       "target": "Target: {{path}}",
       "title": "Allow {{tool}}?"
     }
+  },
+  "projectNotes": {
+    "close": "Close project notes",
+    "delete": {
+      "message": "Delete \"{{name}}\"? This cannot be undone.",
+      "title": "Delete note"
+    },
+    "empty": "No notes yet. Create one to start.",
+    "errors": {
+      "invalidName": "That note name cannot be used"
+    },
+    "hideList": "Hide the note list",
+    "newNote": "New note",
+    "newNotePlaceholder": "Note title",
+    "rename": "Rename",
+    "saved": "Saved",
+    "selectHint": "Pick a note on the left, or create one.",
+    "showList": "Show the note list",
+    "title": "Project notes",
+    "unsaved": "Unsaved"
   },
   "quickChat": {
     "activeTasksCount_one": "{{count}} active task running",

@@ -213,6 +213,7 @@
       "browser": "Браузер",
       "diffViewer": "Перегляд змін",
       "fileTree": "Дерево файлів",
+      "projectNotes": "Нотатки проєкту",
       "reviewPanel": "Панель перевірки",
       "subagents": "Субагенти",
       "subagentsRunning_one": "Субагенти, у роботі: {{count}}",
@@ -766,6 +767,9 @@
       "startupTimeoutSilentNoOutput": "Pi нічого не вивів за {{seconds}} с.\n\nВивід не отримано. Знайдіть точну команду запуску в журналі застосунку та спробуйте виконати `pi --mode rpc` у терміналі.",
       "startupTimeoutSilentWithStderr": "Pi нічого не вивів за {{seconds}} с.\n\nВивід stderr Pi під час запуску:\n{{detail}}"
     },
+    "projectNotes": {
+      "invalidName": ""
+    },
     "session": {
       "alreadyAttached": "Файл сесії вже підключений до запущеного процесу",
       "attachedToDifferentWorkspace": "Сесія вже підключена до процесу іншого проєкту",
@@ -1185,6 +1189,26 @@
       "target": "Ціль: {{path}}",
       "title": "Дозволити {{tool}}?"
     }
+  },
+  "projectNotes": {
+    "close": "Закрити нотатки проєкту",
+    "delete": {
+      "message": "Видалити «{{name}}»? Це неможливо скасувати.",
+      "title": "Видалити нотатку"
+    },
+    "empty": "Нотаток ще немає. Створіть першу.",
+    "errors": {
+      "invalidName": "Таку назву нотатки використати не можна"
+    },
+    "hideList": "Приховати список нотаток",
+    "newNote": "Нова нотатка",
+    "newNotePlaceholder": "Назва нотатки",
+    "rename": "Перейменувати",
+    "saved": "Збережено",
+    "selectHint": "Виберіть нотатку ліворуч або створіть нову.",
+    "showList": "Показати список нотаток",
+    "title": "Нотатки проєкту",
+    "unsaved": "Не збережено"
   },
   "quickChat": {
     "activeTasksCount_one": "Виконується {{count}} завдання",

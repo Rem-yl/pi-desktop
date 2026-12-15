@@ -213,6 +213,7 @@
       "browser": "Браузер",
       "diffViewer": "Просмотр изменений",
       "fileTree": "Дерево файлов",
+      "projectNotes": "Заметки проекта",
       "reviewPanel": "Панель проверки",
       "subagents": "Субагенты",
       "subagentsRunning_one": "Субагенты, в работе: {{count}}",
@@ -766,6 +767,9 @@
       "startupTimeoutSilentNoOutput": "Pi ничего не вывел за {{seconds}} с.\n\nВывод не получен. Найдите точную команду запуска в журнале приложения и попробуйте выполнить `pi --mode rpc` в терминале.",
       "startupTimeoutSilentWithStderr": "Pi ничего не вывел за {{seconds}} с.\n\nВывод stderr Pi при запуске:\n{{detail}}"
     },
+    "projectNotes": {
+      "invalidName": ""
+    },
     "session": {
       "alreadyAttached": "Файл сессии уже подключён к работающему процессу",
       "attachedToDifferentWorkspace": "Сессия уже подключена к процессу другого проекта",
@@ -1185,6 +1189,26 @@
       "target": "Цель: {{path}}",
       "title": "Разрешить {{tool}}?"
     }
+  },
+  "projectNotes": {
+    "close": "Закрыть заметки проекта",
+    "delete": {
+      "message": "Удалить «{{name}}»? Это нельзя отменить.",
+      "title": "Удалить заметку"
+    },
+    "empty": "Заметок пока нет. Создайте первую.",
+    "errors": {
+      "invalidName": "Такое имя заметки использовать нельзя"
+    },
+    "hideList": "Скрыть список заметок",
+    "newNote": "Новая заметка",
+    "newNotePlaceholder": "Название заметки",
+    "rename": "Переименовать",
+    "saved": "Сохранено",
+    "selectHint": "Выберите заметку слева или создайте новую.",
+    "showList": "Показать список заметок",
+    "title": "Заметки проекта",
+    "unsaved": "Не сохранено"
   },
   "quickChat": {
     "activeTasksCount_one": "Выполняется {{count}} задача",
