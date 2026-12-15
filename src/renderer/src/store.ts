@@ -25,6 +25,7 @@ import type { SkillGroup } from '../../shared/skill-groups'
 import { forkPointForUserMessage, normalizeForkMessages, type ForkPoint } from '../../shared/fork-point'
 import { buildLineageTree, type LineageNode } from '../../shared/session-lineage'
 import { clampProjectNotesListWidth } from '../../shared/project-notes-list-width'
+import { normalizeToolRailOrder, toggleToolRailItem, type ToolRailItem } from '../../shared/tool-rail'
 import { clampSidebarWidth } from '../../shared/sidebar-width'
 import { workspaceNameFromFolderPath } from '../../shared/folder-drop'
 import { pathsEqual } from '../../shared/path-compare'
@@ -717,6 +718,10 @@ interface AppActions {
   // Remember the last Browser pane page of a workspace (http/https only).
   saveBrowserPaneUrl: (workspacePath: string, url: string) => Promise<void>
   updateSkillGroups: (change: (groups: SkillGroup[]) => SkillGroup[]) => Promise<void>
+  // Chat tool rail: drag an entry to a new place, or show/hide one from its
+  // right-click menu. Both show at once and persist after.
+  updateToolRailOrder: (change: (order: ToolRailItem[]) => ToolRailItem[]) => Promise<void>
+  toggleToolRailItem: (item: ToolRailItem) => Promise<void>
   saveSidebarWidth: (width: number) => Promise<void>
   // Project Notes panel: the file-list width (written when a drag ends) and
   // whether the list is hidden. Both persist across restarts.
@@ -2964,6 +2969,32 @@ export const useAppStore = create<AppState & AppActions>((set, get) => ({
     try {
       const updated = await window.piDesktop.settings.save({ skillGroups })
       if (get().settings?.skillGroups === skillGroups) set({ settings: updated })
+    } catch {
+      await get().loadSettings()
+    }
+  },
+
+  updateToolRailOrder: async (change) => {
+    const current = get().settings
+    if (!current) return
+    const toolRailOrder = normalizeToolRailOrder(change(current.toolRailOrder))
+    set({ settings: { ...current, toolRailOrder } })
+    try {
+      const updated = await window.piDesktop.settings.save({ toolRailOrder })
+      if (get().settings?.toolRailOrder === toolRailOrder) set({ settings: updated })
+    } catch {
+      await get().loadSettings()
+    }
+  },
+
+  toggleToolRailItem: async (item) => {
+    const current = get().settings
+    if (!current) return
+    const toolRailHidden = toggleToolRailItem(current.toolRailOrder, current.toolRailHidden, item)
+    set({ settings: { ...current, toolRailHidden } })
+    try {
+      const updated = await window.piDesktop.settings.save({ toolRailHidden })
+      if (get().settings?.toolRailHidden === toolRailHidden) set({ settings: updated })
     } catch {
       await get().loadSettings()
     }

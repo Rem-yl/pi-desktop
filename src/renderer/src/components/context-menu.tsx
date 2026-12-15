@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { clsx } from 'clsx'
 import {
+  Check,
   Copy,
   Plus,
   Scissors,
@@ -37,13 +38,19 @@ import { claimEscape, useEscapeSurface } from '../utils/escape-key'
  */
 export const CONTEXT_MENU_USER_SCROLL_EVENTS = ['wheel', 'touchmove'] as const
 
-interface ContextMenuItem {
+export interface ContextMenuItem {
   id: string
   label: string
   icon?: React.ReactNode
   shortcut?: string
   disabled?: boolean
   divider?: boolean
+  /**
+   * A tick before the label, for a menu that toggles entries on and off. The
+   * tick is decorative: `aria-checked` and the menuitemcheckbox role carry it
+   * for assistive tech.
+   */
+  checked?: boolean
   action: () => void
 }
 
@@ -174,7 +181,8 @@ export function useContextMenu(): {
         return (
           <button
             key={item.id}
-            role="menuitem"
+            role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+            aria-checked={item.checked}
             onClick={(e) => {
               e.stopPropagation()
               if (!item.disabled) {
@@ -190,6 +198,11 @@ export function useContextMenu(): {
                 : 'text-secondary hover:bg-surface-hover hover:text-primary'
             )}
           >
+            {item.checked !== undefined && (
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center text-accent" aria-hidden="true">
+                {item.checked ? <Check size={13} /> : null}
+              </span>
+            )}
             {item.icon && (
               <span className="w-4 h-4 flex items-center justify-center text-dim">
                 {item.icon}

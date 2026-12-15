@@ -66,6 +66,7 @@ src/
 │   ├── project-notes-list-width.ts # Bounds for the notes panel's file-list width
 │   ├── package-filter.ts         # Tokenized catalog search, shared main+renderer
 │   ├── skill-groups.ts           # Skills panel groups: a display setting keyed by skill name; skill files never move
+│   ├── tool-rail.ts              # Chat tool rail entries, default order, order/hidden normalization and drag move
 │   ├── package-spec.ts           # Validate package specs before the Pi CLI runs
 │   ├── omp-profile.ts            # OMP profile name rule
 │   ├── version-compare.ts        # x.y.z-prerelease ordering (app and package update checks)
@@ -340,7 +341,7 @@ src/
             ├── session-menu-position.ts # Session menu placement
             ├── timeline.tsx       # Agent activity timeline
             ├── review-rail.tsx    # Review panel: permissions, approvals, changed files, session status
-            ├── chat-tool-rail.tsx # Right-edge icon rail: review, files, diff, subagents, browser, and terminal toggles
+            ├── chat-tool-rail.tsx # Right-edge icon rail: review, files, diff, subagents, notes, browser, terminal; drag to reorder, right-click to hide
             ├── package-browser.tsx # Package/skill browser, fetch-once + local filter, update check
             ├── skills-panel.tsx   # Skills browser: search, user-made groups (settings `skillGroups`)
             ├── notes-panel.tsx    # Reusable prompts/notes
@@ -477,7 +478,7 @@ resources/
 
 ### Chat tool rail and side panels
 
-- The right-edge tool rail (`chat-tool-rail.tsx`) toggles the Review panel, file tree, diff viewer, Subagents panel, Browser view, and terminal. It has no workflow button
+- The right-edge tool rail (`chat-tool-rail.tsx`) toggles the Review panel, file tree, diff viewer, Subagents panel, project notes, Browser view, and terminal. It has no workflow button. Its buttons are dragged into the user's own order (the rail is vertical, so the midpoint of a button's height picks the side, and an inset shadow marks the insertion line) and hidden from a right-click menu on the rail's empty space; both the order and the hidden set are stored in `settings.json` (`toolRailOrder`/`toolRailHidden`). Every entry can be hidden, so with all of them hidden the rail keeps a "…" button that opens the same menu by click — the way back is never gone. `shared/tool-rail.ts` owns the entry ids, the default order and the normalization: a stored order missing an id has it appended in default order and unknown ids are dropped, so an entry can never disappear because its id was lost
 - The Review panel (`review-rail.tsx`) shows the permission mode, pending approvals, changed files, and session status. It is hidden by default
 - Click a workspace file link (chat or file tree) to open it in a side pane: code (CodeMirror), image, PDF, or HTML. HTML runs in a sandboxed `<webview>` (no Node access, isolated partition, `file://` source only). HTML preview runs scripts and network only when the workspace is trusted; an untrusted workspace gets a static preview with a "Trust workspace" banner. A PDF preview gets plugins and scripts only when its URL loads a .pdf file, and for an untrusted workspace its partition loads only PDF files and the built-in viewer's own files (`preview-guest.ts`)
 - The Project notes view (rail button) lists the active workspace's Markdown notes and edits one in a Markdown editor; saves are debounced and flush on a note switch, a panel close, and unmount. The files live outside the repository under `<GUI data dir>/projects/<encoded project path>/` (`project-notes-manager.ts`): the folder name is the project's absolute path encoded the way Pi names session directories (`/a/b` -> `--a-b--`, lowercased on Windows), so two projects with the same name never share notes and nothing can be committed by accident. Every request names a workspace; main derives the folder itself and a note name must be a bare visible `.md` file, so no renderer input can reach another folder. Notes are created from a typed title, renamed by double-click (an empty name restores nothing; the file name is the identity), and deleted after an in-app confirmation. The file list sits at a width the user drags from 64px (name only) to 480px (`shared/project-notes-list-width.ts` sets the bounds, the width is saved when a drag ends); a row's rename and delete buttons float over the end of the row on hover, so a narrow list never loses the file name to them. A header button hides the list entirely to give the editor the whole panel. Both the width and the hidden state persist in `settings.json`. `shared/project-notes.ts` owns the encoding and the name rules, shared by the panel and main

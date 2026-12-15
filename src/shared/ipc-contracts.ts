@@ -1553,6 +1553,10 @@ export interface AppSettings {
   collapsedSessionGroups: string[]
   // User-made groups in the Skills panel. Display only: skill files never move.
   skillGroups: import('./skill-groups').SkillGroup[]
+  /** Chat tool rail: the button order the user dragged into place. */
+  toolRailOrder: import('./tool-rail').ToolRailItem[]
+  /** Chat tool rail: the buttons the user hid from its right-click menu. */
+  toolRailHidden: import('./tool-rail').ToolRailItem[]
   /** Last Browser pane page per workspace path. Not exposed in the Settings UI. */
   browserPaneUrls: Record<string, string>
   /** Sidebar width in pixels; clamped by `clampSidebarWidth` on read. */
