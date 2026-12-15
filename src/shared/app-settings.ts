@@ -10,6 +10,7 @@ import { isKeepAwakeMode } from './keep-awake'
 import { isEditorId } from './editors'
 import { normalizeKeyboardShortcuts } from './keyboard-shortcuts'
 import { normalizeSkillGroups } from './skill-groups'
+import { normalizeToolRailHidden, normalizeToolRailOrder } from './tool-rail'
 import { normalizeBrowserPaneUrls } from './browser-pane'
 
 const ENGINE_SETTINGS: readonly AgentEngine[] = ['auto', 'pi', 'omp']
@@ -43,6 +44,8 @@ export function normalizeStoredSettings(stored: Record<string, unknown>, languag
   merged.language = normalizeLanguageSetting(merged.language, languages)
   merged.shortcuts = normalizeKeyboardShortcuts(merged.shortcuts)
   merged.skillGroups = normalizeSkillGroups(merged.skillGroups)
+  merged.toolRailOrder = normalizeToolRailOrder(merged.toolRailOrder)
+  merged.toolRailHidden = normalizeToolRailHidden(merged.toolRailHidden)
   merged.browserPaneUrls = normalizeBrowserPaneUrls(merged.browserPaneUrls)
   if (typeof merged.voiceModel !== 'string' || !getVoiceModel(merged.voiceModel)) {
     merged.voiceModel = DEFAULT_SETTINGS.voiceModel

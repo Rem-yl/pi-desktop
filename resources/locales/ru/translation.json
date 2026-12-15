@@ -211,9 +211,11 @@
     },
     "toolbar": {
       "browser": "Браузер",
+      "customize": "Выбрать кнопки панели",
       "diffViewer": "Просмотр изменений",
       "fileTree": "Дерево файлов",
       "projectNotes": "Заметки проекта",
+      "railLabel": "Инструменты чата",
       "reviewPanel": "Панель проверки",
       "subagents": "Субагенты",
       "subagentsRunning_one": "Субагенты, в работе: {{count}}",

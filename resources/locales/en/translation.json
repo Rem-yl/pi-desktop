@@ -201,9 +201,11 @@
     },
     "toolbar": {
       "browser": "Browser",
+      "customize": "Choose rail buttons",
       "diffViewer": "Diff viewer",
       "fileTree": "File tree",
       "projectNotes": "Project notes",
+      "railLabel": "Chat tools",
       "reviewPanel": "Review panel",
       "subagents": "Subagents",
       "subagentsRunning_one": "Subagents, {{count}} running",

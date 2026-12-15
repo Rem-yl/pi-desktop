@@ -2,6 +2,7 @@ import type { AppSettings } from './ipc-contracts'
 import { DEFAULT_COUNCIL_CONFIG } from './council-config'
 import { DEFAULT_SIDEBAR_WIDTH } from './sidebar-width'
 import { DEFAULT_PROJECT_NOTES_LIST_HIDDEN, DEFAULT_PROJECT_NOTES_LIST_WIDTH } from './project-notes-list-width'
+import { DEFAULT_TOOL_RAIL_HIDDEN, DEFAULT_TOOL_RAIL_ORDER, type ToolRailItem } from './tool-rail'
 import { DEFAULT_CHAT_WIDTH } from './chat-width'
 import { DEFAULT_KEEP_AWAKE_MODE } from './keep-awake'
 import { SYSTEM_LANGUAGE } from './i18n/languages'
@@ -51,6 +52,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   resumeLastSession: true,
   collapsedSessionGroups: [],
   skillGroups: [],
+  toolRailOrder: [...DEFAULT_TOOL_RAIL_ORDER] as ToolRailItem[],
+  toolRailHidden: [...DEFAULT_TOOL_RAIL_HIDDEN] as ToolRailItem[],
   browserPaneUrls: {},
   sidebarWidth: DEFAULT_SIDEBAR_WIDTH,
   projectNotesListWidth: DEFAULT_PROJECT_NOTES_LIST_WIDTH,

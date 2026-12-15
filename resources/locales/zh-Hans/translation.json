@@ -196,9 +196,11 @@
     },
     "toolbar": {
       "browser": "浏览器",
+      "customize": "选择工具栏按钮",
       "diffViewer": "差异查看器",
       "fileTree": "文件树",
       "projectNotes": "项目笔记",
+      "railLabel": "聊天工具",
       "reviewPanel": "审查面板",
       "subagents": "子智能体",
       "subagentsRunning_other": "子智能体，{{count}} 个正在运行",

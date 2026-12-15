@@ -201,9 +201,11 @@
     },
     "toolbar": {
       "browser": "Tarayıcı",
+      "customize": "Araç çubuğu düğmelerini seç",
       "diffViewer": "Fark görüntüleyici",
       "fileTree": "Dosya ağacı",
       "projectNotes": "Proje notları",
+      "railLabel": "Sohbet araçları",
       "reviewPanel": "İnceleme paneli",
       "subagents": "Alt ajanlar",
       "subagentsRunning_one": "Alt ajanlar, {{count}} çalışıyor",
