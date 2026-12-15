@@ -2,6 +2,7 @@ import { BrowserWindow, screen } from 'electron'
 import { join } from 'path'
 import { isTrustedRendererUrl, RENDERER_INDEX_PATH, RENDERER_INDEX_URL } from './renderer-origin'
 import { WINDOW_BACKGROUND_COLOR } from './window-appearance'
+import { appLog } from './app-log'
 import {
   adaptiveQuickChatSize,
   clampQuickChatBounds,
@@ -10,6 +11,8 @@ import {
   sameRectangle,
   type WindowRectangle,
 } from './quick-chat-window-behavior'
+
+const LOG_SCOPE = 'quick-chat'
 
 /** Must match the hash src/renderer/src/main.tsx checks to render the popup. */
 const QUICK_CHAT_ROUTE = 'quick-chat'
@@ -75,9 +78,12 @@ export function openQuickChatWindow(): void {
 }
 
 /**
- * The popup is an ordinary window on every platform: it never floats on top
- * and never hides on its own. The shortcut hides it only when it is in front;
- * behind other windows, the shortcut brings it back.
+ * The popup floats above other windows. It has to: on macOS a fullscreen app
+ * owns its own Space, so an ordinary window opened from a fullscreen Pi Desktop
+ * lands on the desktop Space and the user is switched away from the app. A
+ * floating window joins the fullscreen Space and stays in front instead. It
+ * still never hides on its own; the shortcut hides it only when it is in front,
+ * and behind another window the shortcut brings it back.
  */
 export function toggleQuickChatWindow(): void {
   if (quittingHandler()) return
@@ -94,9 +100,32 @@ export function toggleQuickChatWindow(): void {
 }
 
 function bringToFront(window: BrowserWindow): void {
+  // Re-asserted on every show, not just at creation: a window can lose its
+  // always-on-top level after a display change or a macOS Space switch.
+  applyFloating(window)
   window.show()
   window.focus()
   window.webContents.focus()
+}
+
+/**
+ * Keep the popup in front of everything, on every macOS Space. `floating` is
+ * the level that still sits under menus and dialogs, so it never covers a
+ * system panel the user needs. `visibleOnAllWorkspaces` is what lets the popup
+ * appear over a fullscreen app's own Space.
+ */
+function applyFloating(window: BrowserWindow): void {
+  if (window.isDestroyed()) return
+  try {
+    window.setAlwaysOnTop(true, 'floating')
+    // The options are macOS-only; Linux and Windows ignore them and keep the
+    // window on every workspace anyway.
+    window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true })
+  } catch (err) {
+    // A window destroyed between the check and the call, or a compositor that
+    // refuses the level: the popup still shows, just without floating.
+    appLog.warn(LOG_SCOPE, 'Could not float the quick chat window', err)
+  }
 }
 
 function minimumSizeWithin(workArea: WindowRectangle): { width: number; height: number } {
