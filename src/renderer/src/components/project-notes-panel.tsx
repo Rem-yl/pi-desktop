@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { clsx } from 'clsx'
-import { FilePlus2, Loader2, PanelLeftClose, PanelLeftOpen, Pencil, Trash2, X, Check, AlertCircle } from 'lucide-react'
+import { FilePlus2, Loader2, PanelLeftClose, PanelLeftOpen, Pencil, Trash2, X, Check, AlertCircle, ChevronDown, FolderOpen } from 'lucide-react'
 import { useAppStore } from '../store'
 import { CodeEditor } from './code-editor'
 import { SessionNameInput } from './session-name-input'
 import { noteFileNameFromTitle, noteFileNameProblem } from '../../../shared/project-notes'
 import { clampProjectNotesListWidth, resolveProjectNotesListWidth } from '../../../shared/project-notes-list-width'
 import { ResizeHandle } from './resize-handle'
-import type { ProjectNoteEntry } from '../../../shared/ipc-contracts'
+import type { ProjectNoteEntry, Workspace } from '../../../shared/ipc-contracts'
 import { formatIpcError } from '../utils/ipc-error'
 
 /**
@@ -18,13 +18,20 @@ import { formatIpcError } from '../utils/ipc-error'
  * flush when the selection changes or the panel closes.
  */
 export function ProjectNotesPanel({ onClose }: { onClose: () => void }): React.JSX.Element {
-  const workspace = useAppStore((state) => state.activeWorkspace)
+  const activeWorkspace = useAppStore((state) => state.activeWorkspace)
+  const chosenId = useAppStore((state) => state.projectNotesWorkspaceId)
+  const workspaces = useAppStore((state) => state.workspaces)
+  // A picked project wins; otherwise the panel follows the active workspace. A
+  // pick that no longer exists (its project was removed) falls back rather than
+  // showing an empty panel with no way back.
+  const shown = (chosenId ? workspaces.find((workspace) => workspace.id === chosenId) : null) ?? activeWorkspace
   // Keyed by workspace: each project gets its own list, selection and buffer.
   return (
     <ProjectNotesView
-      key={workspace?.id ?? ''}
-      workspaceId={workspace?.id ?? null}
-      workspaceName={workspace?.name ?? ''}
+      key={shown?.id ?? ''}
+      workspaceId={shown?.id ?? null}
+      workspaceName={shown?.name ?? ''}
+      workspaces={workspaces}
       onClose={onClose}
     />
   )
@@ -38,10 +45,12 @@ const SAVED_NOTICE_MS = 1500
 function ProjectNotesView({
   workspaceId,
   workspaceName,
+  workspaces,
   onClose,
 }: {
   workspaceId: string | null
   workspaceName: string
+  workspaces: Workspace[]
   onClose: () => void
 }): React.JSX.Element {
   const { t } = useTranslation()
@@ -209,10 +218,12 @@ function ProjectNotesView({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
-        <span className="truncate text-xs font-medium text-secondary">
-          {t('projectNotes.title')}
-          {workspaceName ? <span className="text-faint"> · {workspaceName}</span> : null}
-        </span>
+        <ProjectPicker
+          workspaces={workspaces}
+          workspaceId={workspaceId}
+          workspaceName={workspaceName}
+          onPick={(id) => useAppStore.getState().setProjectNotesWorkspace(id)}
+        />
         <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
@@ -432,6 +443,118 @@ function NoteRow({
           <Trash2 size={11} />
         </button>
       </div>
+    </div>
+  )
+}
+/**
+ * The panel's title, doubling as the project picker: it names the project whose
+ * notes are shown and opens a list of the others. Picking one changes only this
+ * panel — the active workspace (chat, terminal, files) stays where it is
+ * (`setProjectNotesWorkspace`). The first row goes back to following the active
+ * workspace, so a pick never becomes a trap.
+ */
+function ProjectPicker({
+  workspaces,
+  workspaceId,
+  workspaceName,
+  onPick,
+}: {
+  workspaces: Workspace[]
+  workspaceId: string | null
+  workspaceName: string
+  /** null: follow the active workspace again. */
+  onPick: (workspaceId: string | null) => void
+}): React.JSX.Element {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const activeWorkspaceId = useAppStore((state) => state.activeWorkspace?.id ?? null)
+  const followsActive = workspaceId !== null && workspaceId === activeWorkspaceId
+
+  // A click anywhere else, or Escape, closes the list: it is a popover, not a
+  // modal, and the panel around it stays usable.
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: PointerEvent): void => {
+      if (!rootRef.current?.contains(event.target as Node | null)) setOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  const choose = (id: string | null): void => {
+    onPick(id)
+    setOpen(false)
+  }
+
+  return (
+    <div ref={rootRef} className="relative min-w-0">
+      <button
+        type="button"
+        onClick={() => setOpen((current) => !current)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        title={t('projectNotes.switchProject')}
+        className="flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-xs text-secondary transition-colors hover:bg-surface-hover"
+      >
+        <span className="shrink-0">{t('projectNotes.title')}</span>
+        {workspaceName ? <span className="truncate text-faint"> · {workspaceName}</span> : null}
+        <ChevronDown size={12} className="shrink-0 text-faint" />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label={t('projectNotes.switchProject')}
+          className="absolute left-0 top-full z-30 mt-1 max-h-72 w-56 overflow-y-auto rounded-md border border-border-strong bg-card py-1 shadow-lg"
+        >
+          <button
+            type="button"
+            role="option"
+            aria-selected={followsActive}
+            onClick={() => choose(null)}
+            className={clsx(
+              'flex w-full items-center gap-2 px-2 py-1.5 text-left text-xs transition-colors',
+              followsActive ? 'text-primary' : 'text-muted hover:bg-surface-hover hover:text-primary'
+            )}
+          >
+            <FolderOpen size={12} className="shrink-0 text-dim" />
+            <span className="min-w-0 flex-1 truncate">{t('projectNotes.followActiveProject')}</span>
+            {followsActive ? <Check size={11} className="shrink-0 text-accent" /> : null}
+          </button>
+          <div className="my-1 border-t border-border" />
+          {workspaces.length === 0 ? (
+            <p className="px-2 py-1.5 text-[11px] text-dim">{t('projectNotes.noProjects')}</p>
+          ) : (
+            workspaces.map((workspace) => {
+              const current = workspace.id === workspaceId
+              return (
+                <button
+                  key={workspace.id}
+                  type="button"
+                  role="option"
+                  aria-selected={current}
+                  onClick={() => choose(workspace.id)}
+                  className={clsx(
+                    'flex w-full items-center gap-2 px-2 py-1.5 text-left text-xs transition-colors',
+                    current ? 'text-primary' : 'text-muted hover:bg-surface-hover hover:text-primary'
+                  )}
+                >
+                  <span className="min-w-0 flex-1 truncate">{workspace.name}</span>
+                  {current ? <Check size={11} className="shrink-0 text-accent" /> : null}
+                </button>
+              )
+            })
+          )}
+        </div>
+      )}
     </div>
   )
 }

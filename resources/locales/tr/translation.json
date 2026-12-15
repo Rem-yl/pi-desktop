@@ -1166,13 +1166,16 @@
     "errors": {
       "invalidName": "Bu not adı kullanılamaz"
     },
+    "followActiveProject": "Geçerli projeyi izle",
     "hideList": "Not listesini gizle",
     "newNote": "Yeni not",
     "newNotePlaceholder": "Not başlığı",
+    "noProjects": "Açık proje yok",
     "rename": "Yeniden adlandır",
     "saved": "Kaydedildi",
     "selectHint": "Soldan bir not seçin veya yeni bir tane oluşturun.",
     "showList": "Not listesini göster",
+    "switchProject": "Projeyi değiştir",
     "title": "Proje notları",
     "unsaved": "Kaydedilmedi"
   },

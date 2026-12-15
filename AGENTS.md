@@ -504,6 +504,7 @@ resources/
 
 - Main derives per-workspace activity (working / needs approval / completed / failed) from every session runtime's Pi events. The renderer's stream state follows only the active runtime, so this ships as its own map (`workspace-activity.ts`, broadcast on `event:workspace-activity`)
 - A separate session-runtime snapshot stream exposes each live session's process status, PID, activity, and active binding for per-session indicators
+- The Quick Chat popup floats above other windows (`setAlwaysOnTop(..., 'floating')` plus `setVisibleOnAllWorkspaces` with `visibleOnFullScreen`, re-asserted on every show in `quick-chat-window.ts`). This is what keeps it usable from a fullscreen Pi Desktop on macOS: a fullscreen app owns its own Space, so an ordinary window opened there lands on the desktop Space and the user is switched away from the app. The floating level still sits under menus and system dialogs
 - The sidebar shows per-workspace dots (pulsing while working; success/error until the workspace is next viewed) next to the held-prompt badges
 - OS notifications (toggle in Settings > Behavior, on by default) fire when a turn finishes, fails, or waits for approval outside the focused view; clicking one focuses the window and switches to that workspace through the renderer's guarded switch
 

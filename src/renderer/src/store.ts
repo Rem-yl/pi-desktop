@@ -454,6 +454,13 @@ interface AppState {
   subagentEventsSupported: boolean
   // Row open in the Tasks panel's transcript view; null shows the list.
   selectedSubagentTaskId: string | null
+  /**
+   * Project whose notes the Project notes panel shows, when the user picked one
+   * other than the active workspace. null follows the active workspace, which
+   * is the normal case: reading another project's notes must not switch the
+   * work in progress.
+   */
+  projectNotesWorkspaceId: string | null
 
   // App-level confirmation dialog (themed replacement for window.confirm)
   confirmRequest: ConfirmRequest | null
@@ -646,6 +653,8 @@ interface AppActions {
   refreshSessionState: () => Promise<void>
   refreshSubagentTasks: () => Promise<void>
   selectSubagentTask: (id: string | null) => void
+  // Show one project's notes in the panel; null follows the active workspace.
+  setProjectNotesWorkspace: (workspaceId: string | null) => void
   setSubagentTaskStatus: (id: string, status: SubagentTaskStatus) => void
   refreshSessionStats: () => Promise<void>
   refreshSessionList: () => Promise<void>
@@ -1613,6 +1622,7 @@ export const useAppStore = create<AppState & AppActions>((set, get) => ({
   subagentTasks: [],
   subagentEventsSupported: false,
   selectedSubagentTaskId: null,
+  projectNotesWorkspaceId: null,
   confirmRequest: null,
 
   workspaces: [],
@@ -2536,6 +2546,8 @@ export const useAppStore = create<AppState & AppActions>((set, get) => ({
   },
 
   selectSubagentTask: (id) => set({ selectedSubagentTaskId: id }),
+
+  setProjectNotesWorkspace: (workspaceId) => set({ projectNotesWorkspaceId: workspaceId }),
 
   setSubagentTaskStatus: (id, status) =>
     set((state) => ({
