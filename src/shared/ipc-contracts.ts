@@ -45,6 +45,9 @@ export const IPC_CHANNELS = {
   SESSION_LIST: 'session:list',
   SESSION_LIST_ALL: 'session:list-all',
   SESSION_RESUME_TARGET: 'session:resume-target',
+  // Start a new session in another project, seeded with a copy of an existing
+  // session's history (the engine's --fork).
+  SESSION_FORK_TO_PROJECT: 'session:fork-to-project',
   SESSION_GET_STATE: 'session:get-state',
   SESSION_GET_MESSAGES: 'session:get-messages',
   SESSION_GET_STATS: 'session:get-stats',
@@ -1154,6 +1157,15 @@ export interface OmpUsageReport {
 export type OmpUsageResult =
   | { ok: true; report: OmpUsageReport }
   | { ok: false; error: string }
+
+/**
+ * What forking one session into another project produced: the runtime to
+ * activate, and the project it now belongs to.
+ */
+export interface SessionForkToProjectResult {
+  workspaceId: string
+  runtime: SessionRuntimeInfo
+}
 
 export interface SessionListItem {
   path: string

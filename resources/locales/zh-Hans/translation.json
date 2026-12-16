@@ -328,6 +328,7 @@
     "deleteSessionConfirmMessage": "删除会话“{{name}}”？\n\n.jsonl 会话文件将移到系统回收站，可以恢复。若回收站不可用，文件将被永久删除。",
     "deleteSessionConfirmTitle": "删除会话",
     "deleteSessionLabel": "删除…",
+    "forkToProject": "Fork 到其它项目…",
     "openLink": "打开链接",
     "openSession": "打开会话",
     "pin": "置顶",
@@ -734,6 +735,7 @@
     "session": {
       "alreadyAttached": "会话文件已绑定到活动运行时",
       "attachedToDifferentWorkspace": "会话已绑定到另一个工作区的运行时",
+      "forkEngineMismatch": "不能把 {{source}} 会话 fork 到运行 {{target}} 的项目里。请先切换引擎。",
       "ompNoClone": "OMP 引擎不支持克隆会话",
       "openInAnotherWindow": "此会话已在另一个 Pi Desktop 窗口中打开。请先在那里关闭它。",
       "pathMustExist": "{{field}} 必须指向一个已存在的 Pi 会话文件",
@@ -834,6 +836,13 @@
       "noWorkspaceHint": "通过侧边栏的工作区切换器切换到一个项目文件夹。",
       "noWorkspaceOpen": "未打开工作区"
     }
+  },
+  "forkToProject": {
+    "description": "在选中的项目里新建一个会话，从这个对话的历史开始。当前会话保持不变。",
+    "engineMismatch": "这个会话属于 {{source}}，而该项目运行 {{target}}。请先切换引擎。",
+    "forking": "正在复制…",
+    "noProjects": "没有其它已打开的项目。",
+    "title": "把这个会话 Fork 到其它项目"
   },
   "gitCheck": {
     "banner": {

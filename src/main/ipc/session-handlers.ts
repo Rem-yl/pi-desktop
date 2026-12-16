@@ -20,7 +20,13 @@ import { readSessionLineage } from '../session-lineage-reader'
 import { activityStatsStore } from '../activity-stats'
 import { selectListedSessions } from '../pinned-sessions'
 import type { SessionTimestampMap } from '../session-timestamp-store'
-import type { SessionDeleteResult, SessionListItem, SessionRuntimeCloseResult, SessionRuntimeInfo } from '../../shared/ipc-contracts'
+import type {
+  SessionDeleteResult,
+  SessionForkToProjectResult,
+  SessionListItem,
+  SessionRuntimeCloseResult,
+  SessionRuntimeInfo,
+} from '../../shared/ipc-contracts'
 import { IPC_CHANNELS } from '../../shared/ipc-contracts'
 import { readdir, stat } from 'fs/promises'
 import { basename, join, resolve } from 'path'
@@ -149,6 +155,47 @@ export function registerSessionHandlers(ctx: IpcContext): void {
   ipcMain.handle(IPC_CHANNELS.SESSION_LIST_RUNTIMES, async () => {
     await workspaceManager.pruneEmptySessionRuntimes()
     return workspaceManager.getSessionRuntimes()
+  })
+
+  /**
+   * Copy one session's history into another project as a new session.
+   *
+   * This is not the in-place fork above: `--fork` has the engine write a new
+   * session file under the target project's cwd, so the copied conversation
+   * belongs to that project from the start and the original is untouched. Only
+   * the same engine can read the file, so a cross-engine request is refused
+   * rather than producing a session the target project could not open.
+   */
+  ipcMain.handle(IPC_CHANNELS.SESSION_FORK_TO_PROJECT, async (event, input: unknown): Promise<SessionForkToProjectResult> => {
+    assertTrustedSender(event)
+    if (!isObject(input) || !isString(input.sessionPath) || !isString(input.workspaceId)) {
+      throw new Error('sessionPath and workspaceId are required')
+    }
+    const { sessionPath, workspaceId } = input
+    const workspace = workspaceManager.getWorkspaces().find((item) => item.id === workspaceId)
+    if (!workspace) throw new Error(t('errors.workspace.notFound', { workspaceId }))
+    // The renderer supplies a path, so it must sit in a store the index reads.
+    if (!isWithinSessionRoots(sessionPath) || !existsSync(sessionPath)) {
+      throw new Error(t('errors.session.pathMustExist', { field: 'sessionPath' }))
+    }
+    const sourceEngine = engineForSessionPath(sessionPath)
+    // Only the engine that wrote a session can read it, and the target project
+    // would open it with its own engine. Refuse the copy instead of writing a
+    // session there that the project could never resume.
+    const targetEngine = getConfiguredEngineKind()
+    if (sourceEngine && targetEngine !== sourceEngine) {
+      throw new Error(t('errors.session.forkEngineMismatch', { source: sourceEngine, target: targetEngine }))
+    }
+    const runtime = await workspaceManager.createNewSessionRuntime(workspace.id)
+    // Reserve the tab while startup is asynchronous, the way a new task does.
+    workspaceManager.setSessionRuntimeActivity(runtime.runtimeId, 'working')
+    await workspaceManager.startSessionRuntime(runtime.runtimeId, {
+      forkSessionPath: sessionPath,
+      ...(sourceEngine ? { engine: sourceEngine } : {}),
+    })
+    const started = workspaceManager.getSessionRuntime(runtime.runtimeId)
+    workspaceManager.setSessionRuntimeActivity(runtime.runtimeId, null)
+    return { workspaceId: workspace.id, runtime: started ?? runtime }
   })
 
   ipcMain.handle(IPC_CHANNELS.SESSION_FORK, async (_event, entryId?: unknown) => {

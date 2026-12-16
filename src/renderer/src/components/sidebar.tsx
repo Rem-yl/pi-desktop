@@ -34,6 +34,7 @@ import { SessionRowIcon, SessionUnreadDot } from './session-row-markers'
 import { SessionNameInput } from './session-name-input'
 import { orderSessionsPinnedFirst } from '../utils/session-pin-order'
 import { getSessionEngineLabel, getSessionRowLabels, hasMixedSessionEngines } from './sidebar-session-labels'
+import { getSessionTitle } from '../utils/session-title'
 import { ResizeHandle } from './resize-handle'
 import { formatRelativeTime } from '../utils/format-relative-time'
 import { SessionRuntimeIndicator } from './session-runtime-indicator'
@@ -263,6 +264,16 @@ export function Sidebar(): React.JSX.Element {
         // Rename only offered for the active session (Pi renames the active one).
         onRename: isActive ? () => startSessionRename('recent') : undefined,
         onRuns: (s) => openWorkflowRunsForSession(resolveRunSessionId(s.piSessionId, s.sessionId) ?? s.sessionId),
+        // Only offered when another project could take the copy; the picker
+        // itself refuses one that runs a different engine.
+        onForkToProject: useAppStore.getState().workspaces.length > 1
+          ? (item) => useAppStore.getState().setForkToProjectTarget({
+              sessionPath: item.path,
+              title: getSessionTitle(item.name, item.sessionId, item.preview),
+              engine: item.engine ?? null,
+              currentProjectPath: item.projectPath,
+            })
+          : undefined,
         pin: sessionPinActions(session.sessionId),
       })
     )

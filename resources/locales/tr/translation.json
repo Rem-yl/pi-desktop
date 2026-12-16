@@ -335,6 +335,7 @@
     "deleteSessionConfirmMessage": "\"{{name}}\" oturumu silinsin mi?\n\n.jsonl oturum dosyası sistemin çöp kutusuna taşınır ve geri yüklenebilir. Çöp kutusu kullanılamıyorsa dosya kalıcı olarak silinir.",
     "deleteSessionConfirmTitle": "Oturumu sil",
     "deleteSessionLabel": "Sil…",
+    "forkToProject": "Başka bir projeye çatalla…",
     "openLink": "Bağlantıyı aç",
     "openSession": "Oturumu aç",
     "pin": "Sabitle",
@@ -748,6 +749,7 @@
     "session": {
       "alreadyAttached": "Oturum dosyası zaten çalışan bir çalışma zamanına bağlı",
       "attachedToDifferentWorkspace": "Oturum zaten başka bir çalışma alanının çalışma zamanına bağlı",
+      "forkEngineMismatch": "{{source}} oturumu {{target}} çalıştıran bir projeye çatallanamaz. Önce motoru değiştirin.",
       "ompNoClone": "OMP motoru oturum klonlamayı desteklemiyor",
       "openInAnotherWindow": "Bu oturum başka bir Pi Desktop penceresinde açık. Önce orada kapatın.",
       "pathMustExist": "{{field}} var olan bir Pi oturum dosyasını göstermeli",
@@ -849,6 +851,13 @@
       "noWorkspaceHint": "Kenar çubuğundaki çalışma alanı değiştiriciden bir proje klasörüne geçin.",
       "noWorkspaceOpen": "Açık çalışma alanı yok"
     }
+  },
+  "forkToProject": {
+    "description": "Seçilen projede bu konuşmanın geçmişinden başlayan yeni bir oturum. Bu oturum olduğu gibi kalır.",
+    "engineMismatch": "Bu oturum {{source}} motoruna ait, o proje ise {{target}} çalıştırıyor. Önce motoru değiştirin.",
+    "forking": "Kopyalanıyor…",
+    "noProjects": "Açık başka proje yok.",
+    "title": "Bu oturumu başka bir projeye çatalla"
   },
   "gitCheck": {
     "banner": {
