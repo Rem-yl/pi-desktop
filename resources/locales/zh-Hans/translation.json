@@ -1144,6 +1144,11 @@
       "message": "确定删除「{{name}}」？此操作无法撤销。",
       "title": "删除笔记"
     },
+    "discard": {
+      "confirm": "放弃修改",
+      "message": "“{{name}}”有尚未保存的修改，不保存就离开会丢失这些修改。",
+      "title": "放弃未保存的修改？"
+    },
     "empty": "还没有笔记，新建一个开始记录。",
     "errors": {
       "invalidName": "这个笔记名称不能使用"
@@ -1154,7 +1159,9 @@
     "newNotePlaceholder": "笔记标题",
     "noProjects": "没有打开的项目",
     "rename": "重命名",
+    "revertTitle": "回退到已保存的版本",
     "saved": "已保存",
+    "saveTitle": "保存笔记",
     "selectHint": "在左侧选择一篇笔记，或者新建一篇。",
     "showList": "显示笔记列表",
     "switchProject": "切换项目",
