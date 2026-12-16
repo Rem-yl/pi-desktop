@@ -18,6 +18,7 @@ import {
   Pin,
   PinOff,
   SquarePen,
+  FolderInput,
   FolderOpen,
   Workflow as WorkflowIcon,
   X,
@@ -397,6 +398,10 @@ export interface SessionContextMenuActions {
   // must open scoped to Pi's header UUID — the identifier runs carry — never
   // the session filename stem.
   onRuns?: (session: SessionListItem) => void
+  // Optional: when provided, a "Fork into another project…" item is shown. The
+  // caller passes it only when another project exists and runs the same engine
+  // as the session: only the engine that wrote a file can read it.
+  onForkToProject?: (session: SessionListItem) => void
   // Optional: when provided, a Pin or Unpin item is shown (above Archive) for a
   // session that is not archived.
   pin?: {
@@ -497,6 +502,12 @@ export function buildSessionContextMenu(
       divider: true,
       action: () => {},
     },
+    ...(actions.onForkToProject ? [{
+      id: 'session-fork-to-project',
+      label: t('contextMenu.forkToProject'),
+      icon: <FolderInput size={14} />,
+      action: () => actions.onForkToProject!(session),
+    }] : []),
     ...(actions.pin && !isArchived ? [sessionPinItem(session, actions.pin)] : []),
     isArchived
       ? {

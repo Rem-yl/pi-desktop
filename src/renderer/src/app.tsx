@@ -21,6 +21,7 @@ import { WorkspaceTabs } from './components/workspace-tabs'
 import { RepoBar } from './components/repo-bar'
 import { GitMissingBanner } from './components/git-missing-banner'
 import { LinkedTaskDialog } from './components/linked-task-dialog'
+import { ForkToProjectDialog } from './components/fork-to-project-dialog'
 import { WorkflowNavigator } from './components/workflow-navigator'
 import { useContextMenu, buildDefaultContextMenu } from './components/context-menu'
 import { usePiEvents, useMenuActions, useInitialize } from './hooks'
@@ -200,6 +201,7 @@ export function App(): React.JSX.Element {
       {showChrome && !globalWorkflowOpen && <WorkflowNavigator />}
       <ExtensionUiDialog />
       <LinkedTaskDialog />
+      <ForkToProjectDialog />
       <AppConfirmDialog />
       <NotePicker />
       <TaskLauncher />

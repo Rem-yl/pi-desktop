@@ -351,6 +351,20 @@ function sessionNamePatch(
  */
 export type LinkedTaskDialogView = { view: 'start'; setId?: string } | { view: 'edit'; setId: string | null }
 
+/**
+ * The session waiting to be forked into another project, while the project
+ * picker is open. Null when the picker is closed.
+ */
+export interface ForkToProjectTarget {
+  sessionPath: string
+  /** The session's title, shown in the picker so the user knows what is copied. */
+  title: string
+  /** The engine that wrote the file; only a project running it may open the copy. */
+  engine: AgentEngineKind | null
+  /** The project the session is in now, never offered as a target. */
+  currentProjectPath: string
+}
+
 interface AppState {
   // Pi process
   piStatus: PiProcessStatus
@@ -548,6 +562,8 @@ interface AppState {
   taskLauncherOpen: boolean
   /** The linked task dialog on screen, or null when it is closed. */
   linkedTaskDialog: LinkedTaskDialogView | null
+  // The session whose "Fork into another project…" picker is open.
+  forkToProjectTarget: ForkToProjectTarget | null
   // Unsent composer text and attachments per workspace id ('' when no
   // workspace is open), so switching projects never carries one project's
   // draft into another.
@@ -873,6 +889,8 @@ interface AppActions {
   setCommandPalette: (open: boolean) => void
   setTaskLauncherOpen: (open: boolean) => void
   setLinkedTaskDialog: (view: LinkedTaskDialogView | null) => void
+  // Open or close the "fork this session into another project" picker.
+  setForkToProjectTarget: (target: ForkToProjectTarget | null) => void
   requestModelSelectorOpen: () => void
   startNoteFromText: (text: string) => void
   clearNoteDraft: () => void
@@ -1669,6 +1687,7 @@ export const useAppStore = create<AppState & AppActions>((set, get) => ({
   commandPaletteOpen: false,
   taskLauncherOpen: false,
   linkedTaskDialog: null,
+  forkToProjectTarget: null,
   composerDrafts: {},
   saveComposerDraft: (workspaceId, draft) => set((state) => {
     // The composer saves on unmount and on workspace change, which also fires
@@ -4263,6 +4282,7 @@ export const useAppStore = create<AppState & AppActions>((set, get) => ({
   setCommandPalette: (open) => set({ commandPaletteOpen: open }),
   setTaskLauncherOpen: (open) => set({ taskLauncherOpen: open }),
   setLinkedTaskDialog: (view) => set({ linkedTaskDialog: view }),
+  setForkToProjectTarget: (target) => set({ forkToProjectTarget: target }),
 
   // The Ctrl/Cmd+Shift+M shortcut. The open state lives in the store (see
   // modelPickerOpen), so a composer remount keeps the picker open.

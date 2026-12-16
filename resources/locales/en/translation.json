@@ -335,6 +335,7 @@
     "deleteSessionConfirmMessage": "Delete session \"{{name}}\"?\n\nThe .jsonl session file moves to the system trash, so you can restore it. If the trash is not available, the file is permanently removed.",
     "deleteSessionConfirmTitle": "Delete session",
     "deleteSessionLabel": "Delete…",
+    "forkToProject": "Fork into another project…",
     "openLink": "Open Link",
     "openSession": "Open Session",
     "pin": "Pin",
@@ -748,6 +749,7 @@
     "session": {
       "alreadyAttached": "Session file is already attached to a live runtime",
       "attachedToDifferentWorkspace": "Session is already attached to a different workspace runtime",
+      "forkEngineMismatch": "A {{source}} session cannot be forked into a project that runs {{target}}. Switch the engine first.",
       "ompNoClone": "The OMP engine does not support cloning a session",
       "openInAnotherWindow": "This session is open in another Pi Desktop window. Close it there first.",
       "pathMustExist": "{{field}} must point to an existing Pi session file",
@@ -849,6 +851,13 @@
       "noWorkspaceHint": "Switch to a project folder from the workspace switcher in the sidebar.",
       "noWorkspaceOpen": "No workspace open"
     }
+  },
+  "forkToProject": {
+    "description": "A new session in the chosen project, starting from this conversation's history. This session stays as it is.",
+    "engineMismatch": "This session belongs to {{source}}, and that project runs {{target}}. Switch the engine first.",
+    "forking": "Copying…",
+    "noProjects": "No other project is open.",
+    "title": "Fork this session into another project"
   },
   "gitCheck": {
     "banner": {
@@ -1163,6 +1172,7 @@
   },
   "projectNotes": {
     "close": "Close project notes",
+    "createConfirm": "Create note",
     "delete": {
       "message": "Delete \"{{name}}\"? This cannot be undone.",
       "title": "Delete note"
