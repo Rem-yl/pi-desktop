@@ -35,6 +35,10 @@ import type {
   NoteInput,
   NoteUpdate,
   ProjectNoteEntry,
+  SubTaskInput,
+  TodoInput,
+  TodoItem,
+  TodoUpdate,
   UpdateCheckResult,
   SessionLineageRecord,
   ModelsConfig,
@@ -384,6 +388,22 @@ interface PiDesktopAPI {
     create(input: NoteInput): Promise<Note>
     update(id: string, patch: NoteUpdate): Promise<Note>
     remove(id: string): Promise<void>
+  }
+
+  /**
+   * Project to-dos of one workspace: a list stored in the GUI data directory,
+   * each item with a Markdown note and a checklist of subtasks. Main derives
+   * the project from the workspace id alone.
+   */
+  todos: {
+    list(workspaceId: string): Promise<TodoItem[]>
+    create(workspaceId: string, input: TodoInput): Promise<TodoItem>
+    update(workspaceId: string, id: string, patch: TodoUpdate): Promise<TodoItem>
+    remove(workspaceId: string, id: string): Promise<void>
+    /** Move one to-do next to another; returns the renumbered list. */
+    move(workspaceId: string, id: string, targetId: string, placement: 'before' | 'after'): Promise<TodoItem[]>
+    /** Replace a to-do's whole checklist; an existing subtask keeps its id. */
+    setSubtasks(workspaceId: string, id: string, subtasks: SubTaskInput[]): Promise<TodoItem>
   }
 
   /**
@@ -792,6 +812,15 @@ const api: PiDesktopAPI = {
     create: (input) => ipcRenderer.invoke(IPC_CHANNELS.NOTES_CREATE, input),
     update: (id, patch) => ipcRenderer.invoke(IPC_CHANNELS.NOTES_UPDATE, id, patch),
     remove: (id) => ipcRenderer.invoke(IPC_CHANNELS.NOTES_REMOVE, id),
+  },
+
+  todos: {
+    list: (workspaceId) => ipcRenderer.invoke(IPC_CHANNELS.TODOS_LIST, workspaceId),
+    create: (workspaceId, input) => ipcRenderer.invoke(IPC_CHANNELS.TODOS_CREATE, workspaceId, input),
+    update: (workspaceId, id, patch) => ipcRenderer.invoke(IPC_CHANNELS.TODOS_UPDATE, workspaceId, id, patch),
+    remove: (workspaceId, id) => ipcRenderer.invoke(IPC_CHANNELS.TODOS_REMOVE, workspaceId, id),
+    move: (workspaceId, id, targetId, placement) => ipcRenderer.invoke(IPC_CHANNELS.TODOS_MOVE, workspaceId, id, targetId, placement),
+    setSubtasks: (workspaceId, id, subtasks) => ipcRenderer.invoke(IPC_CHANNELS.TODOS_SET_SUBTASKS, workspaceId, id, subtasks),
   },
 
   projectNotes: {

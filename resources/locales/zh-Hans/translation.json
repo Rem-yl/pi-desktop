@@ -204,7 +204,8 @@
       "reviewPanel": "审查面板",
       "subagents": "子智能体",
       "subagentsRunning_other": "子智能体，{{count}} 个正在运行",
-      "terminal": "终端"
+      "terminal": "终端",
+      "todos": "待办"
     },
     "toolCall": {
       "status": {
@@ -770,6 +771,10 @@
       "tooManyRedirects": "主题 URL 重定向次数超过 {{max}} 次",
       "unknownKey": "{{label}} 含有未知键“{{key}}”",
       "unsupportedSchema": "不支持的 $schema（应为 {{expected}}）"
+    },
+    "todos": {
+      "invalid": "待办内容无效：{{reason}}",
+      "notFound": "找不到待办：{{id}}"
     },
     "typesafe": {
       "skillChecksumMismatch": "{{file}} 与预期的校验和不符，因此 Pi Desktop 没有安装它。",
@@ -2182,6 +2187,33 @@
     "retryComplete": "重试完成",
     "sessionTreeHeading": "会话树",
     "tool": "工具：{{tool}}"
+  },
+  "todos": {
+    "add": "添加待办",
+    "addPlaceholder": "要做什么？",
+    "addSubtask": "添加子任务",
+    "back": "返回列表",
+    "close": "关闭待办",
+    "delete": {
+      "message": "确定删除「{{title}}」及其子任务？此操作无法撤销。",
+      "title": "删除待办"
+    },
+    "discard": {
+      "confirm": "放弃修改",
+      "message": "「{{title}}」的文档有尚未保存的修改，离开会丢失这些修改。",
+      "title": "放弃未保存的文档？"
+    },
+    "empty": "还没有待办。",
+    "hideDone_other": "收起已完成（{{count}}）",
+    "markDone": "标记完成",
+    "markOpen": "重新打开",
+    "revertTitle": "回退到已保存的版本",
+    "saved": "已保存",
+    "saveTitle": "保存文档",
+    "showDone_other": "显示 {{count}} 条已完成",
+    "subtasksHeading": "子任务",
+    "title": "待办",
+    "unsaved": "未保存"
   },
   "tools": {
     "edit": {

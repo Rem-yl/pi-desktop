@@ -222,7 +222,8 @@
       "subagentsRunning_few": "Субагенты, в работе: {{count}}",
       "subagentsRunning_many": "Субагенты, в работе: {{count}}",
       "subagentsRunning_other": "Субагенты, в работе: {{count}}",
-      "terminal": "Терминал"
+      "terminal": "Терминал",
+      "todos": "Задачи"
     },
     "toolCall": {
       "status": {
@@ -812,6 +813,10 @@
       "tooManyRedirects": "Число перенаправлений URL темы превысило {{max}}",
       "unknownKey": "В {{label}} неизвестный ключ «{{key}}»",
       "unsupportedSchema": "Неподдерживаемая $schema (ожидается {{expected}})"
+    },
+    "todos": {
+      "invalid": "Недопустимая задача: {{reason}}",
+      "notFound": "Задача не найдена: {{id}}"
     },
     "typesafe": {
       "skillChecksumMismatch": "Контрольная сумма {{file}} не совпала с ожидаемой. Pi Desktop не установил файл.",
@@ -2320,6 +2325,39 @@
     "retryComplete": "Повторная попытка завершена",
     "sessionTreeHeading": "Дерево сессий",
     "tool": "Инструмент: {{tool}}"
+  },
+  "todos": {
+    "add": "Добавить задачу",
+    "addPlaceholder": "Что нужно сделать?",
+    "addSubtask": "Добавить подзадачу",
+    "back": "Назад к списку",
+    "close": "Закрыть задачи",
+    "delete": {
+      "message": "Удалить «{{title}}» и её подзадачи? Это нельзя отменить.",
+      "title": "Удалить задачу"
+    },
+    "discard": {
+      "confirm": "Отменить",
+      "message": "В заметке «{{title}}» есть несохранённые изменения. При уходе они будут потеряны.",
+      "title": "Отменить несохранённые изменения?"
+    },
+    "empty": "Задач пока нет.",
+    "hideDone_one": "Скрыть {{count}} выполненную",
+    "hideDone_few": "Скрыть {{count}} выполненные",
+    "hideDone_many": "Скрыть {{count}} выполненных",
+    "hideDone_other": "Скрыть {{count}} выполненных",
+    "markDone": "Отметить выполненной",
+    "markOpen": "Открыть заново",
+    "revertTitle": "Вернуть сохранённую версию",
+    "saved": "Сохранено",
+    "saveTitle": "Сохранить заметку",
+    "showDone_one": "Показать {{count}} выполненную",
+    "showDone_few": "Показать {{count}} выполненные",
+    "showDone_many": "Показать {{count}} выполненных",
+    "showDone_other": "Показать {{count}} выполненных",
+    "subtasksHeading": "Подзадачи",
+    "title": "Задачи",
+    "unsaved": "Не сохранено"
   },
   "tools": {
     "edit": {

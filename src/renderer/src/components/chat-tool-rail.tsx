@@ -6,6 +6,7 @@ import {
   GitCompare,
   Globe,
   ListChecks,
+  ListTodo,
   NotebookPen,
   Terminal,
   ShieldCheck,
@@ -56,7 +57,7 @@ export function ChatToolRail(): React.JSX.Element {
   const hidden = useAppStore((state) => state.settings?.toolRailHidden)
   const toggleToolRailItem = useAppStore((state) => state.toggleToolRailItem)
 
-  const setSidePanel = (panel: 'files' | 'diff' | 'tasks' | 'browser' | 'notes'): void => {
+  const setSidePanel = (panel: 'files' | 'diff' | 'tasks' | 'browser' | 'notes' | 'todos'): void => {
     void useAppStore.getState().setChatSidePanel(sidePanel === panel ? null : panel)
   }
 
@@ -102,6 +103,13 @@ export function ChatToolRail(): React.JSX.Element {
       title: t('chat.toolbar.projectNotes'),
       active: sidePanel === 'notes',
       onClick: () => setSidePanel('notes'),
+    },
+    todos: {
+      icon: ListTodo,
+      label: t('chat.toolbar.todos'),
+      title: t('chat.toolbar.todos'),
+      active: sidePanel === 'todos',
+      onClick: () => setSidePanel('todos'),
     },
     browser: {
       icon: Globe,

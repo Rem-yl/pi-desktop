@@ -222,7 +222,8 @@
       "subagentsRunning_few": "Субагенти, у роботі: {{count}}",
       "subagentsRunning_many": "Субагенти, у роботі: {{count}}",
       "subagentsRunning_other": "Субагенти, у роботі: {{count}}",
-      "terminal": "Термінал"
+      "terminal": "Термінал",
+      "todos": "Завдання"
     },
     "toolCall": {
       "status": {
@@ -812,6 +813,10 @@
       "tooManyRedirects": "Кількість перенаправлень URL теми перевищила {{max}}",
       "unknownKey": "У {{label}} невідомий ключ «{{key}}»",
       "unsupportedSchema": "Непідтримувана $schema (очікується {{expected}})"
+    },
+    "todos": {
+      "invalid": "Неприпустиме завдання: {{reason}}",
+      "notFound": "Завдання не знайдено: {{id}}"
     },
     "typesafe": {
       "skillChecksumMismatch": "Контрольна сума {{file}} не збіглася з очікуваною. Pi Desktop не встановив файл.",
@@ -2320,6 +2325,39 @@
     "retryComplete": "Повторну спробу завершено",
     "sessionTreeHeading": "Дерево сесій",
     "tool": "Інструмент: {{tool}}"
+  },
+  "todos": {
+    "add": "Додати завдання",
+    "addPlaceholder": "Що потрібно зробити?",
+    "addSubtask": "Додати підзавдання",
+    "back": "Назад до списку",
+    "close": "Закрити завдання",
+    "delete": {
+      "message": "Видалити «{{title}}» та її підзавдання? Це неможливо скасувати.",
+      "title": "Видалити завдання"
+    },
+    "discard": {
+      "confirm": "Відхилити",
+      "message": "У нотатці «{{title}}» є незбережені зміни. Якщо вийти, вони зникнуть.",
+      "title": "Відхилити незбережену нотатку?"
+    },
+    "empty": "Завдань ще немає.",
+    "hideDone_one": "Сховати {{count}} виконане",
+    "hideDone_few": "Сховати {{count}} виконані",
+    "hideDone_many": "Сховати {{count}} виконаних",
+    "hideDone_other": "Сховати {{count}} виконаних",
+    "markDone": "Позначити виконаним",
+    "markOpen": "Відкрити знову",
+    "revertTitle": "Повернути збережену версію",
+    "saved": "Збережено",
+    "saveTitle": "Зберегти нотатку",
+    "showDone_one": "Показати {{count}} виконане",
+    "showDone_few": "Показати {{count}} виконані",
+    "showDone_many": "Показати {{count}} виконаних",
+    "showDone_other": "Показати {{count}} виконаних",
+    "subtasksHeading": "Підзавдання",
+    "title": "Завдання",
+    "unsaved": "Не збережено"
   },
   "tools": {
     "edit": {
