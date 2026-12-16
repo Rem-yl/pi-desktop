@@ -1162,6 +1162,11 @@
       "message": "Delete \"{{name}}\"? This cannot be undone.",
       "title": "Delete note"
     },
+    "discard": {
+      "confirm": "Discard",
+      "message": "“{{name}}” has changes that are not saved. Leaving without saving discards them.",
+      "title": "Discard unsaved changes?"
+    },
     "empty": "No notes yet. Create one to start.",
     "errors": {
       "invalidName": "That note name cannot be used"
@@ -1172,7 +1177,9 @@
     "newNotePlaceholder": "Note title",
     "noProjects": "No projects open",
     "rename": "Rename",
+    "revertTitle": "Revert to the saved version",
     "saved": "Saved",
+    "saveTitle": "Save note",
     "selectHint": "Pick a note on the left, or create one.",
     "showList": "Show the note list",
     "switchProject": "Switch project",

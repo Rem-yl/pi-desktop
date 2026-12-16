@@ -1162,6 +1162,11 @@
       "message": "\"{{name}}\" silinsin mi? Bu işlem geri alınamaz.",
       "title": "Notu sil"
     },
+    "discard": {
+      "confirm": "Değişiklikleri at",
+      "message": "\"{{name}}\" dosyasında kaydedilmemiş değişiklikler var. Kaydetmeden çıkarsanız bu değişiklikler kaybolur.",
+      "title": "Kaydedilmemiş değişiklikler atılsın mı?"
+    },
     "empty": "Henüz not yok. Başlamak için bir tane oluşturun.",
     "errors": {
       "invalidName": "Bu not adı kullanılamaz"
@@ -1172,7 +1177,9 @@
     "newNotePlaceholder": "Not başlığı",
     "noProjects": "Açık proje yok",
     "rename": "Yeniden adlandır",
+    "revertTitle": "Kaydedilmiş sürüme dön",
     "saved": "Kaydedildi",
+    "saveTitle": "Notu kaydet",
     "selectHint": "Soldan bir not seçin veya yeni bir tane oluşturun.",
     "showList": "Not listesini göster",
     "switchProject": "Projeyi değiştir",

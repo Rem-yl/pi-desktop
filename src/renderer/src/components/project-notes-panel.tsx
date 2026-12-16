@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { clsx } from 'clsx'
-import { FilePlus2, Loader2, PanelLeftClose, PanelLeftOpen, Pencil, Trash2, X, Check, AlertCircle, ChevronDown, FolderOpen } from 'lucide-react'
+import { FilePlus2, Loader2, PanelLeftClose, PanelLeftOpen, Pencil, RotateCcw, Save as SaveIcon, Trash2, X, Check, AlertCircle, ChevronDown, FolderOpen } from 'lucide-react'
 import { useAppStore } from '../store'
 import { CodeEditor } from './code-editor'
 import { SessionNameInput } from './session-name-input'
@@ -14,8 +14,9 @@ import { formatIpcError } from '../utils/ipc-error'
 /**
  * Right-side Project Notes panel: the active workspace's Markdown notes, kept
  * outside the repository under `<GUI data dir>/projects/<project path>/`.
- * A file list on the left, an editor on the right; saves are debounced and
- * flush when the selection changes or the panel closes.
+ * A file list on the left, an editor on the right. Nothing is written until the
+ * user presses Save — auto-saving was removed because it fought undo, writing
+ * back text the user had just reverted.
  */
 export function ProjectNotesPanel({ onClose }: { onClose: () => void }): React.JSX.Element {
   const activeWorkspace = useAppStore((state) => state.activeWorkspace)
@@ -37,8 +38,6 @@ export function ProjectNotesPanel({ onClose }: { onClose: () => void }): React.J
   )
 }
 
-/** How long typing settles before the note is written. */
-const AUTOSAVE_DELAY_MS = 700
 /** Shown after a save, so the user knows the write happened. */
 const SAVED_NOTICE_MS = 1500
 
@@ -59,6 +58,7 @@ function ProjectNotesView({
   const [buffer, setBuffer] = useState('')
   const [savedBuffer, setSavedBuffer] = useState('')
   const [loading, setLoading] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [savedNotice, setSavedNotice] = useState(false)
   const [creating, setCreating] = useState(false)
@@ -76,11 +76,10 @@ function ProjectNotesView({
   const listWidthRef = useRef(listWidth)
   listWidthRef.current = listWidth
 
-  // The save timer and the last text queued for it, so a flush can tell
-  // whether anything is actually unsaved.
-  const saveTimer = useRef<number | undefined>(undefined)
-  const pendingRef = useRef<{ name: string; content: string } | null>(null)
-
+  // Nothing is written until the user presses Save. Auto-saving was removed
+  // because it fought undo: reverting an edit with Ctrl+Z left the buffer
+  // matching what the user wanted, but a pending debounced write still carried
+  // the text they had just undone to disk.
   const dirty = selected !== null && buffer !== savedBuffer
 
   const refresh = useCallback(async (): Promise<void> => {
@@ -101,35 +100,68 @@ function ProjectNotesView({
     void refresh()
   }, [refresh])
 
-  /** Write whatever is queued, right now. Errors land in the panel's error line. */
-  const flush = useCallback(async (): Promise<void> => {
-    window.clearTimeout(saveTimer.current)
-    const pending = pendingRef.current
-    pendingRef.current = null
-    if (!pending || !workspaceId) return
+  /** Write the buffer to disk. Only the Save button and a note switch call this. */
+  const saveNow = useCallback(async (name: string, content: string): Promise<boolean> => {
+    if (!workspaceId) return false
+    setSaving(true)
     try {
-      const entry = await window.piDesktop.projectNotes.write(workspaceId, pending.name, pending.content)
-      setSavedBuffer(pending.content)
+      const entry = await window.piDesktop.projectNotes.write(workspaceId, name, content)
       setNotes((list) => list.map((note) => (note.name === entry.name ? entry : note)))
       setError(null)
-      setSavedNotice(true)
-      window.setTimeout(() => setSavedNotice(false), SAVED_NOTICE_MS)
+      return true
     } catch (err) {
       setError(formatIpcError(err))
+      return false
+    } finally {
+      setSaving(false)
     }
   }, [workspaceId])
 
-  // Queue a write as the user types; it lands after a pause in typing.
-  const queueSave = useCallback((name: string, content: string): void => {
-    pendingRef.current = { name, content }
-    window.clearTimeout(saveTimer.current)
-    saveTimer.current = window.setTimeout(() => { void flush() }, AUTOSAVE_DELAY_MS)
-  }, [flush])
+  /** The Save button: write the buffer, then record it as the saved text. */
+  const handleSave = useCallback(async (): Promise<void> => {
+    if (selected === null) return
+    const saved = await saveNow(selected, buffer)
+    if (!saved) return
+    setSavedBuffer(buffer)
+    setSavedNotice(true)
+    window.setTimeout(() => setSavedNotice(false), SAVED_NOTICE_MS)
+  }, [selected, buffer, saveNow])
+
+  /**
+   * The Revert button: throw away the buffer and show what is on disk. This is
+   * the safe way out of an edit the user does not want, which auto-saving made
+   * impossible.
+   */
+  const handleRevert = useCallback(async (): Promise<void> => {
+    if (!workspaceId || selected === null) return
+    setError(null)
+    try {
+      const text = await window.piDesktop.projectNotes.read(workspaceId, selected)
+      setBuffer(text)
+      setSavedBuffer(text)
+    } catch (err) {
+      setError(formatIpcError(err))
+    }
+  }, [workspaceId, selected])
+
+  /**
+   * Leave the current note. Unsaved text is not written, so the user is asked
+   * rather than losing an edit silently; a decline keeps them where they are.
+   */
+  const leaveCurrentNote = useCallback(async (): Promise<boolean> => {
+    if (!dirty || selected === null) return true
+    return useAppStore.getState().requestConfirm({
+      title: t('projectNotes.discard.title'),
+      message: t('projectNotes.discard.message', { name: selected }),
+      confirmLabel: t('projectNotes.discard.confirm'),
+      danger: true,
+    })
+  }, [dirty, selected, t])
 
   const openNote = useCallback(async (name: string): Promise<void> => {
     if (!workspaceId) return
-    // Switching notes must not lose the one being left.
-    await flush()
+    // Switching notes with an unsaved edit asks first; a decline stays put.
+    if (!(await leaveCurrentNote())) return
     setSelected(name)
     setError(null)
     try {
@@ -141,10 +173,7 @@ function ProjectNotesView({
       setBuffer('')
       setSavedBuffer('')
     }
-  }, [workspaceId, flush])
-
-  // Leaving the panel persists the buffer; the timer alone could lose it.
-  useEffect(() => () => { void flush() }, [flush])
+  }, [workspaceId, leaveCurrentNote])
 
   const createNote = useCallback(async (title: string): Promise<void> => {
     if (!workspaceId) return
@@ -153,7 +182,7 @@ function ProjectNotesView({
       setError(t('projectNotes.errors.invalidName'))
       return
     }
-    await flush()
+    if (!(await leaveCurrentNote())) return
     try {
       const entry = await window.piDesktop.projectNotes.create(workspaceId, title)
       setNotes((list) => [...list, entry].sort((a, b) => a.name.localeCompare(b.name)))
@@ -162,7 +191,7 @@ function ProjectNotesView({
     } catch (err) {
       setError(formatIpcError(err))
     }
-  }, [workspaceId, flush, openNote, t])
+  }, [workspaceId, leaveCurrentNote, openNote, t])
 
   const renameNote = useCallback(async (from: string, nextTitle: string): Promise<void> => {
     if (!workspaceId) return
@@ -175,7 +204,6 @@ function ProjectNotesView({
       setError(t('projectNotes.errors.invalidName'))
       return
     }
-    await flush()
     try {
       const entry = await window.piDesktop.projectNotes.rename(workspaceId, from, nextName)
       setNotes((list) => list.map((note) => (note.name === from ? entry : note)).sort((a, b) => a.name.localeCompare(b.name)))
@@ -185,7 +213,7 @@ function ProjectNotesView({
     } catch (err) {
       setError(formatIpcError(err))
     }
-  }, [workspaceId, flush, selected, t])
+  }, [workspaceId, selected, t])
 
   const removeNote = useCallback(async (name: string): Promise<void> => {
     if (!workspaceId) return
@@ -210,10 +238,10 @@ function ProjectNotesView({
     }
   }, [workspaceId, selected, t])
 
-  const close = useCallback((): void => {
-    void flush()
+  const close = useCallback(async (): Promise<void> => {
+    if (!(await leaveCurrentNote())) return
     onClose()
-  }, [flush, onClose])
+  }, [leaveCurrentNote, onClose])
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -247,7 +275,7 @@ function ProjectNotesView({
           </button>
           <button
             type="button"
-            onClick={close}
+            onClick={() => void close()}
             className="flex h-6 w-6 items-center justify-center rounded text-faint hover:text-muted"
             title={t('projectNotes.close')}
             aria-label={t('projectNotes.close')}
@@ -341,12 +369,36 @@ function ProjectNotesView({
           {selected ? (
             <>
               <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-border px-3 text-[11px]">
-                <span className="truncate text-muted">{selected}</span>
-                <span className={clsx('shrink-0', dirty ? 'text-warning' : 'text-faint')}>
-                  {savedNotice ? (
-                    <span className="flex items-center gap-1 text-success"><Check size={11} />{t('projectNotes.saved')}</span>
-                  ) : dirty ? t('projectNotes.unsaved') : t('projectNotes.saved')}
-                </span>
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="truncate text-muted">{selected}</span>
+                  <span className={clsx('shrink-0', dirty ? 'text-warning' : 'text-faint')}>
+                    {savedNotice ? (
+                      <span className="flex items-center gap-1 text-success"><Check size={11} />{t('projectNotes.saved')}</span>
+                    ) : dirty ? t('projectNotes.unsaved') : t('projectNotes.saved')}
+                  </span>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => void handleRevert()}
+                    disabled={!dirty}
+                    className="flex h-6 w-6 items-center justify-center rounded text-dim transition-colors hover:text-secondary disabled:cursor-not-allowed disabled:opacity-40"
+                    title={t('projectNotes.revertTitle')}
+                    aria-label={t('projectNotes.revertTitle')}
+                  >
+                    <RotateCcw size={12} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleSave()}
+                    disabled={!dirty || saving}
+                    className="flex h-6 w-6 items-center justify-center rounded text-dim transition-colors hover:text-secondary disabled:cursor-not-allowed disabled:opacity-40"
+                    title={t('projectNotes.saveTitle')}
+                    aria-label={t('projectNotes.saveTitle')}
+                  >
+                    <SaveIcon size={12} />
+                  </button>
+                </div>
               </div>
               <div className="min-h-0 flex-1">
                 <CodeEditor
@@ -356,10 +408,7 @@ function ProjectNotesView({
                   readOnly={false}
                   // Notes live outside the repository: there is no Git diff to show.
                   trackGitChanges={false}
-                  onChange={(text) => {
-                    setBuffer(text)
-                    if (selected) queueSave(selected, text)
-                  }}
+                  onChange={setBuffer}
                 />
               </div>
             </>
