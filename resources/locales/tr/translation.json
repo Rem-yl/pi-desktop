@@ -1163,6 +1163,7 @@
   },
   "projectNotes": {
     "close": "Proje notlarını kapat",
+    "createConfirm": "Not oluştur",
     "delete": {
       "message": "\"{{name}}\" silinsin mi? Bu işlem geri alınamaz.",
       "title": "Notu sil"

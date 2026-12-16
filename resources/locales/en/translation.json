@@ -1163,6 +1163,7 @@
   },
   "projectNotes": {
     "close": "Close project notes",
+    "createConfirm": "Create note",
     "delete": {
       "message": "Delete \"{{name}}\"? This cannot be undone.",
       "title": "Delete note"

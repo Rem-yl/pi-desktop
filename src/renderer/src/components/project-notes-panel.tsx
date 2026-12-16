@@ -10,6 +10,8 @@ import { clampProjectNotesListWidth, resolveProjectNotesListWidth } from '../../
 import { ResizeHandle } from './resize-handle'
 import type { ProjectNoteEntry, Workspace } from '../../../shared/ipc-contracts'
 import { formatIpcError } from '../utils/ipc-error'
+import { isImeComposing } from '../utils/ime-composing'
+import { claimEscape } from '../utils/escape-key'
 
 /**
  * Right-side Project Notes panel: the active workspace's Markdown notes, kept
@@ -62,6 +64,11 @@ function ProjectNotesView({
   const [error, setError] = useState<string | null>(null)
   const [savedNotice, setSavedNotice] = useState(false)
   const [creating, setCreating] = useState(false)
+  // The new note's title while the field is open. Kept here rather than inside
+  // SessionNameInput because that field commits on blur: clicking anywhere else
+  // (including the panel's own empty space) closed it before, which read as
+  // "the New note button does nothing".
+  const [newNoteTitle, setNewNoteTitle] = useState('')
   const [renaming, setRenaming] = useState<string | null>(null)
 
   const savedListWidth = useAppStore((state) => state.settings?.projectNotesListWidth)
@@ -158,10 +165,16 @@ function ProjectNotesView({
     })
   }, [dirty, selected, t])
 
-  const openNote = useCallback(async (name: string): Promise<void> => {
+  /**
+   * Show one note. `alreadyLeft` says the caller already handled the note being
+   * left — creating one asks first and then opens the new note, and asking a
+   * second time here would put two dialogs behind one click (and, if the second
+   * is declined, leave the new note created but not shown).
+   */
+  const openNote = useCallback(async (name: string, alreadyLeft = false): Promise<void> => {
     if (!workspaceId) return
     // Switching notes with an unsaved edit asks first; a decline stays put.
-    if (!(await leaveCurrentNote())) return
+    if (!alreadyLeft && !(await leaveCurrentNote())) return
     setSelected(name)
     setError(null)
     try {
@@ -182,12 +195,17 @@ function ProjectNotesView({
       setError(t('projectNotes.errors.invalidName'))
       return
     }
-    if (!(await leaveCurrentNote())) return
+    if (!(await leaveCurrentNote())) {
+      // Declined: keep the title field open so the user can cancel it on
+      // purpose rather than being dropped back to a panel that looks inert.
+      return
+    }
     try {
       const entry = await window.piDesktop.projectNotes.create(workspaceId, title)
       setNotes((list) => [...list, entry].sort((a, b) => a.name.localeCompare(b.name)))
       setCreating(false)
-      await openNote(entry.name)
+      setNewNoteTitle('')
+      await openNote(entry.name, true)
     } catch (err) {
       setError(formatIpcError(err))
     }
@@ -265,7 +283,10 @@ function ProjectNotesView({
           </button>
           <button
             type="button"
-            onClick={() => setCreating(true)}
+            onClick={() => {
+              setCreating(true)
+              setNewNoteTitle('')
+            }}
             disabled={!workspaceId}
             className="flex h-6 w-6 items-center justify-center rounded text-faint transition-colors hover:text-muted disabled:opacity-40"
             title={t('projectNotes.newNote')}
@@ -300,19 +321,48 @@ function ProjectNotesView({
           >
           <div className="min-h-0 flex-1 overflow-y-auto py-1">
             {creating && (
-              <div className="px-2 py-1">
-                <SessionNameInput
-                  initialName=""
-                  placeholder={t('projectNotes.newNotePlaceholder')}
-                  className="w-full px-1.5 py-0.5 text-xs"
-                  onDone={(title) => {
-                    if (title === null) {
+              <div className="flex items-center gap-1 px-2 py-1">
+                <input
+                  type="text"
+                  autoFocus
+                  value={newNoteTitle}
+                  onChange={(event) => setNewNoteTitle(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (isImeComposing(event.nativeEvent)) return
+                    if (event.key === 'Enter') {
+                      event.preventDefault()
+                      void createNote(newNoteTitle)
+                    } else if (claimEscape(event.nativeEvent)) {
+                      event.preventDefault()
                       setCreating(false)
-                      return
+                      setNewNoteTitle('')
                     }
-                    void createNote(title)
                   }}
+                  placeholder={t('projectNotes.newNotePlaceholder')}
+                  className="min-w-0 flex-1 rounded border border-border-strong bg-card px-1.5 py-0.5 text-xs text-primary placeholder:text-faint focus:border-focus focus:outline-none"
                 />
+                <button
+                  type="button"
+                  onClick={() => void createNote(newNoteTitle)}
+                  disabled={!newNoteTitle.trim()}
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-faint transition-colors hover:text-muted disabled:opacity-40"
+                  title={t('projectNotes.createConfirm')}
+                  aria-label={t('projectNotes.createConfirm')}
+                >
+                  <Check size={12} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreating(false)
+                    setNewNoteTitle('')
+                  }}
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-faint transition-colors hover:text-muted"
+                  title={t('common.cancel')}
+                  aria-label={t('common.cancel')}
+                >
+                  <X size={12} />
+                </button>
               </div>
             )}
             {notes.length === 0 && !creating ? (

@@ -1145,6 +1145,7 @@
   },
   "projectNotes": {
     "close": "关闭项目笔记",
+    "createConfirm": "创建笔记",
     "delete": {
       "message": "确定删除「{{name}}」？此操作无法撤销。",
       "title": "删除笔记"
