@@ -210,7 +210,8 @@
       "subagents": "Subagents",
       "subagentsRunning_one": "Subagents, {{count}} running",
       "subagentsRunning_other": "Subagents, {{count}} running",
-      "terminal": "Terminal"
+      "terminal": "Terminal",
+      "todos": "To-dos"
     },
     "toolCall": {
       "status": {
@@ -784,6 +785,10 @@
       "tooManyRedirects": "theme URL exceeded {{max}} redirects",
       "unknownKey": "{{label}} has unknown key \"{{key}}\"",
       "unsupportedSchema": "unsupported $schema (expected {{expected}})"
+    },
+    "todos": {
+      "invalid": "Invalid to-do: {{reason}}",
+      "notFound": "To-do not found: {{id}}"
     },
     "typesafe": {
       "skillChecksumMismatch": "{{file}} did not match its expected checksum, so Pi Desktop did not install it.",
@@ -2228,6 +2233,35 @@
     "retryComplete": "Retry complete",
     "sessionTreeHeading": "Session tree",
     "tool": "Tool: {{tool}}"
+  },
+  "todos": {
+    "add": "Add to-do",
+    "addPlaceholder": "What needs doing?",
+    "addSubtask": "Add a subtask",
+    "back": "Back to the list",
+    "close": "Close to-dos",
+    "delete": {
+      "message": "Delete \"{{title}}\" and its subtasks? This cannot be undone.",
+      "title": "Delete to-do"
+    },
+    "discard": {
+      "confirm": "Discard",
+      "message": "The note of \"{{title}}\" has changes that are not saved. They are discarded if you leave.",
+      "title": "Discard unsaved note?"
+    },
+    "empty": "No to-dos yet.",
+    "hideDone_one": "Hide {{count}} done",
+    "hideDone_other": "Hide {{count}} done",
+    "markDone": "Mark done",
+    "markOpen": "Reopen",
+    "revertTitle": "Revert to the saved version",
+    "saved": "Saved",
+    "saveTitle": "Save note",
+    "showDone_one": "Show {{count}} done",
+    "showDone_other": "Show {{count}} done",
+    "subtasksHeading": "Subtasks",
+    "title": "To-dos",
+    "unsaved": "Unsaved"
   },
   "tools": {
     "edit": {

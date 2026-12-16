@@ -21,6 +21,7 @@ import { registerCouncilHandlers } from './ipc/council-handlers'
 import { registerTagHandlers } from './ipc/tag-handlers'
 import { registerNotesHandlers } from './ipc/notes-handlers'
 import { registerProjectNotesHandlers } from './ipc/project-notes-handlers'
+import { registerTodoHandlers } from './ipc/todo-handlers'
 import { registerFileHandlers } from './ipc/file-handlers'
 import { registerGitConveyorHandlers } from './ipc/git-conveyor-handlers'
 import { registerSystemHandlers } from './ipc/system-handlers'
@@ -86,6 +87,7 @@ export function registerIpcHandlers(
   registerTagHandlers(ctx)
   registerNotesHandlers(ctx)
   registerProjectNotesHandlers(ctx)
+  registerTodoHandlers(ctx)
   registerFileHandlers(ctx)
   registerGitConveyorHandlers(ctx)
   registerSystemHandlers(ctx)

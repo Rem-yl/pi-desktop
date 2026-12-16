@@ -20,6 +20,7 @@ export const TOOL_RAIL_ITEMS = [
   'diff',
   'tasks',
   'notes',
+  'todos',
   'browser',
   'terminal',
 ] as const

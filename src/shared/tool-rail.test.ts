@@ -15,7 +15,7 @@ import {
 
 test('the default order is every entry, in the order the rail shipped with', () => {
   assert.deepEqual([...DEFAULT_TOOL_RAIL_ORDER], [
-    'review', 'files', 'diff', 'tasks', 'notes', 'browser', 'terminal',
+    'review', 'files', 'diff', 'tasks', 'notes', 'todos', 'browser', 'terminal',
   ])
   assert.equal(DEFAULT_TOOL_RAIL_ORDER.length, TOOL_RAIL_ITEMS.length)
 })
@@ -33,7 +33,7 @@ test('isToolRailItem accepts the known ids only', () => {
 })
 
 test('a stored order keeps the user arrangement', () => {
-  const stored = ['terminal', 'review', 'files', 'diff', 'tasks', 'notes', 'browser']
+  const stored = ['terminal', 'review', 'files', 'diff', 'tasks', 'notes', 'todos', 'browser']
   assert.deepEqual(normalizeToolRailOrder(stored), stored)
 })
 
@@ -69,7 +69,7 @@ test('the hidden set keeps rail order and drops unknown ids', () => {
 test('the visible entries are the order minus the hidden ones', () => {
   const order = [...DEFAULT_TOOL_RAIL_ORDER]
   assert.deepEqual(visibleToolRailItems(order, []), order)
-  assert.deepEqual(visibleToolRailItems(order, ['files', 'terminal']), ['review', 'diff', 'tasks', 'notes', 'browser'])
+  assert.deepEqual(visibleToolRailItems(order, ['files', 'terminal']), ['review', 'diff', 'tasks', 'notes', 'todos', 'browser'])
 })
 
 test('every entry can be hidden, leaving an empty rail', () => {
@@ -79,8 +79,8 @@ test('every entry can be hidden, leaving an empty rail', () => {
 
 test('moving an entry before and after a target', () => {
   const order = [...DEFAULT_TOOL_RAIL_ORDER]
-  assert.deepEqual(moveToolRailItem(order, 'terminal', 'review', 'before'), ['terminal', 'review', 'files', 'diff', 'tasks', 'notes', 'browser'])
-  assert.deepEqual(moveToolRailItem(order, 'review', 'terminal', 'after'), ['files', 'diff', 'tasks', 'notes', 'browser', 'terminal', 'review'])
+  assert.deepEqual(moveToolRailItem(order, 'terminal', 'review', 'before'), ['terminal', 'review', 'files', 'diff', 'tasks', 'notes', 'todos', 'browser'])
+  assert.deepEqual(moveToolRailItem(order, 'review', 'terminal', 'after'), ['files', 'diff', 'tasks', 'notes', 'todos', 'browser', 'terminal', 'review'])
 })
 
 test('moving an entry onto itself changes nothing', () => {

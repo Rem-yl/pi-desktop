@@ -37,6 +37,7 @@ import { DiffViewer } from './diff-viewer'
 import { SubagentPanel } from './subagent-panel'
 import { BrowserPane } from './browser-pane'
 import { ProjectNotesPanel } from './project-notes-panel'
+import { TodoPanel } from './todo-panel'
 import { TerminalPanel } from './terminal'
 import { isFileWatchDemanded, useChatScroll, useChatVisible, useChatWidth, visibleSessionPath } from '../hooks'
 import { messageColumnClass } from '../utils/chat-width'
@@ -168,6 +169,7 @@ export function ChatPanel(): React.JSX.Element {
   const showTasks = sidePanel === 'tasks'
   const showBrowser = sidePanel === 'browser'
   const showNotes = sidePanel === 'notes'
+  const showTodos = sidePanel === 'todos'
   const sidePanes = { showFileTree, showEditor, showImage }
   const paneLayout = resolvePaneLayout(
     panelRowWidth,
@@ -279,6 +281,11 @@ export function ChatPanel(): React.JSX.Element {
         {showNotes && (
           <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
             <ProjectNotesPanel onClose={() => setSidePanel(null)} />
+          </div>
+        )}
+        {showTodos && (
+          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+            <TodoPanel onClose={() => setSidePanel(null)} />
           </div>
         )}
         {showEditor && (

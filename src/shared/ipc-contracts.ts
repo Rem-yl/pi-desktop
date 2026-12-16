@@ -236,6 +236,14 @@ export const IPC_CHANNELS = {
   PROJECT_NOTES_RENAME: 'project-notes:rename',
   PROJECT_NOTES_REMOVE: 'project-notes:remove',
 
+  // Project to-dos (one list per project, with a note and subtasks per item)
+  TODOS_LIST: 'todos:list',
+  TODOS_CREATE: 'todos:create',
+  TODOS_UPDATE: 'todos:update',
+  TODOS_REMOVE: 'todos:remove',
+  TODOS_MOVE: 'todos:move',
+  TODOS_SET_SUBTASKS: 'todos:set-subtasks',
+
   // Themes (user-created theme storage)
   THEMES_LIST: 'themes:list',
   THEMES_SAVE: 'themes:save',
@@ -1894,6 +1902,18 @@ export interface NoteInput {
 
 /** Mutable fields when updating a note. */
 export type NoteUpdate = Partial<NoteInput>
+
+// ─── Project To-do Types ────────────────────────────────────────────────────
+//
+// The shapes live in `shared/todo-list.ts` beside the rules that produce and
+// normalize them, so main and the panel share one definition.
+export type {
+  SubTask,
+  SubTaskInput,
+  TodoInput,
+  TodoItem,
+  TodoUpdate,
+} from './todo-list'
 
 // ─── Project Notes Types ────────────────────────────────────────────────────
 

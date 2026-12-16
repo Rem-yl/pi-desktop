@@ -210,7 +210,8 @@
       "subagents": "Alt ajanlar",
       "subagentsRunning_one": "Alt ajanlar, {{count}} çalışıyor",
       "subagentsRunning_other": "Alt ajanlar, {{count}} çalışıyor",
-      "terminal": "Terminal"
+      "terminal": "Terminal",
+      "todos": "Yapılacaklar"
     },
     "toolCall": {
       "status": {
@@ -784,6 +785,10 @@
       "tooManyRedirects": "tema URL'si {{max}} yönlendirme sınırını aştı",
       "unknownKey": "{{label}} içinde bilinmeyen anahtar \"{{key}}\"",
       "unsupportedSchema": "desteklenmeyen $schema (beklenen: {{expected}})"
+    },
+    "todos": {
+      "invalid": "Geçersiz yapılacak: {{reason}}",
+      "notFound": "Yapılacak bulunamadı: {{id}}"
     },
     "typesafe": {
       "skillChecksumMismatch": "{{file}} beklenen sağlama toplamıyla eşleşmedi, bu yüzden Pi Desktop onu kurmadı.",
@@ -2228,6 +2233,35 @@
     "retryComplete": "Yeniden deneme tamamlandı",
     "sessionTreeHeading": "Oturum ağacı",
     "tool": "Araç: {{tool}}"
+  },
+  "todos": {
+    "add": "Yapılacak ekle",
+    "addPlaceholder": "Ne yapılması gerekiyor?",
+    "addSubtask": "Alt görev ekle",
+    "back": "Listeye dön",
+    "close": "Yapılacakları kapat",
+    "delete": {
+      "message": "\"{{title}}\" ve alt görevleri silinsin mi? Bu işlem geri alınamaz.",
+      "title": "Yapılacak silinsin mi"
+    },
+    "discard": {
+      "confirm": "At",
+      "message": "\"{{title}}\" notunda kaydedilmemiş değişiklikler var. Çıkarsanız kaybolur.",
+      "title": "Kaydedilmemiş not atılsın mı?"
+    },
+    "empty": "Henüz yapılacak yok.",
+    "hideDone_one": "{{count}} tamamlananı gizle",
+    "hideDone_other": "Tamamlananları gizle ({{count}})",
+    "markDone": "Tamamlandı olarak işaretle",
+    "markOpen": "Yeniden aç",
+    "revertTitle": "Kaydedilmiş sürüme dön",
+    "saved": "Kaydedildi",
+    "saveTitle": "Notu kaydet",
+    "showDone_one": "{{count}} tamamlananı göster",
+    "showDone_other": "Tamamlananları göster ({{count}})",
+    "subtasksHeading": "Alt görevler",
+    "title": "Yapılacaklar",
+    "unsaved": "Kaydedilmedi"
   },
   "tools": {
     "edit": {
