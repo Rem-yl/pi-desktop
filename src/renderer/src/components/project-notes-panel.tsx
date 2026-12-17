@@ -459,6 +459,7 @@ function ProjectNotesView({
                   // Notes live outside the repository: there is no Git diff to show.
                   trackGitChanges={false}
                   onChange={setBuffer}
+                  onSave={dirty && !saving ? () => void handleSave() : undefined}
                 />
               </div>
             </>

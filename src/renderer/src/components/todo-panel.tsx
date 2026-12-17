@@ -41,12 +41,35 @@ const SAVED_NOTICE_MS = 1200
  * panel and the file preview do, because auto-saving fought undo.
  */
 export function TodoPanel({ onClose }: { onClose: () => void }): React.JSX.Element {
-  const workspace = useAppStore((state) => state.activeWorkspace)
-  // Keyed by workspace: each project's list keeps its own open row and buffer.
-  return <TodoView key={workspace?.id ?? ''} workspaceId={workspace?.id ?? null} onClose={onClose} />
+  const activeWorkspace = useAppStore((state) => state.activeWorkspace)
+  const workspaces = useAppStore((state) => state.workspaces)
+  const [projectId, setProjectId] = useState<string | null>(null)
+  const workspace = workspaces.find((item) => item.id === projectId) ?? activeWorkspace
+  return (
+    <TodoView key={workspace?.id ?? ''} workspaceId={workspace?.id ?? null} onClose={onClose}
+      projectGroups={workspaces.length > 0 && (
+        <div className="w-1/4 min-w-16 max-w-44 shrink-0 overflow-y-auto border-r border-border p-1">
+          {workspaces.map((item) => (
+            <button key={item.id} type="button" title={item.path}
+              aria-pressed={workspace?.id === item.id}
+              onClick={() => setProjectId(item.id)}
+              className={clsx('block w-full truncate rounded px-2 py-1.5 text-left text-xs',
+                workspace?.id === item.id ? 'bg-surface-hover text-primary' : 'text-muted hover:bg-highlight')}
+            >
+              {item.name}
+            </button>
+          ))}
+        </div>
+      )}
+    />
+  )
 }
 
-function TodoView({ workspaceId, onClose }: { workspaceId: string | null; onClose: () => void }): React.JSX.Element {
+function TodoView({ workspaceId, onClose, projectGroups }: {
+  workspaceId: string | null
+  onClose: () => void
+  projectGroups: React.ReactNode
+}): React.JSX.Element {
   const { t } = useTranslation()
   const [todos, setTodos] = useState<TodoItem[]>([])
   const [loading, setLoading] = useState(false)
@@ -332,12 +355,14 @@ function TodoView({ workspaceId, onClose }: { workspaceId: string | null; onClos
               readOnly={false}
               trackGitChanges={false}
               onChange={setNoteBuffer}
+              onSave={noteDirty && !savingNote ? () => void saveNote() : undefined}
             />
           </div>
         </div>
       ) : (
-        // List view: the whole panel is the list, so titles get their room back.
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="flex min-h-0 flex-1 overflow-hidden">
+          {projectGroups}
+          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <div className="shrink-0 border-b border-border p-2">
             <div className="flex items-center gap-1">
               <input
@@ -402,6 +427,7 @@ function TodoView({ workspaceId, onClose }: { workspaceId: string | null; onClos
               {showDone ? t('todos.hideDone', { count: doneCount }) : t('todos.showDone', { count: doneCount })}
             </button>
           )}
+          </div>
         </div>
       )}
     </div>

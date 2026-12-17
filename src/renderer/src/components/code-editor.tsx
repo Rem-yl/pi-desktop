@@ -29,6 +29,7 @@ interface CodeEditorProps {
   savedValue: string
   readOnly?: boolean
   onChange?: (value: string) => void
+  onSave?: () => void
   /**
    * Ask the workspace for this file's Git diff and its text on disk. Off for a
    * file outside the workspace (a project note), which has neither: the diff
@@ -43,11 +44,13 @@ export function CodeEditor({
   savedValue,
   readOnly = true,
   onChange,
+  onSave,
   trackGitChanges = true,
 }: CodeEditorProps): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
   const onChangeRef = useRef(onChange)
+  const onSaveRef = useRef(onSave)
   const lightTheme = isLightTheme(useAppliedThemeId())
   const fontSize = useAppStore((state) => state.settingsDraft.codeEditorFontSize ?? state.settings?.codeEditorFontSize)
   const workspace = useAppStore((state) => state.activeWorkspace)
@@ -96,7 +99,8 @@ export function CodeEditor({
 
   useEffect(() => {
     onChangeRef.current = onChange
-  }, [onChange])
+    onSaveRef.current = onSave
+  }, [onChange, onSave])
 
   useEffect(() => {
     if (!containerRef.current) return
@@ -112,6 +116,16 @@ export function CodeEditor({
       parent: containerRef.current,
       extensions: [
         codeEditorSetup,
+        EditorView.domEventHandlers({
+          keydown: (event) => {
+            const mod = window.piDesktop.system.platform === 'darwin' ? event.metaKey : event.ctrlKey
+            if (!mod || event.altKey || event.shiftKey || event.key.toLowerCase() !== 's') return false
+            if (readOnly || !onSaveRef.current) return false
+            event.preventDefault()
+            if (!event.repeat) onSaveRef.current()
+            return true
+          },
+        }),
         gitGutter,
         ...getCodeEditorLanguageExtensions(filePath),
         // Must NOT be { fallback: true } — codeEditorSetup already registers
